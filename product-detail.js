@@ -6,7 +6,9 @@ const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const PRODUCT_GALLERY_IMAGES = {
   1: ["mushroom/Screenshot 2025-10-24 154001.png", "mushroom/fresh2.jpg", "mushroom/fresh3.jpg"],
+  7: ["mushroom/pink fresh.png"],
   2: ["mushroom/oyst dry.webp", "mushroom/dry2.jpg", "mushroom/dry3.png"],
+  8: ["mushroom/pink dry.png"],
   3: ["mushroom/oyster powder.png", "mushroom/powder2.jpg", "mushroom/powder3.jpg"],
   4: ["mushroom/methikhakhra2.png"],
   5: ["mushroom/adadpapad2.png"],
@@ -91,7 +93,30 @@ const BASE_PRODUCTS = [
 
 <strong>Key Nutrients: </strong>Protein, Dietary Fibre, B-complex Vitamins, Potassium, Phosphorus and Iron (depending on product).`, 
     stock: 99999 
-  }
+  },
+  { 
+  id: 7, 
+  name: "Fresh Pink Oyster Mushroom", 
+  price: 200, 
+  delivery: 50, 
+  unit: "1kg", 
+  image: "mushroom/pink fresh.png", 
+  detail: `Fresh Pink Oyster Mushrooms are vibrant, delicious, and packed with plant-based protein, dietary fibre, and natural antioxidants. They cook quickly and offer a rich, savoury flavour ideal for stir-fries, curries, and healthy daily meals.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Antioxidants, Vitamin B-complex, Potassium, Phosphorus and Iron.`, 
+  type: "pink_green", 
+  stock: 100 
+},
+{ 
+  id: 8, 
+  name: "Dried Pink Oyster Mushroom", 
+  price: 900, 
+  delivery: 40, 
+  unit: "1kg pack", 
+  image: "mushroom/pink dry.png", 
+  detail: `Dried Pink Oyster Mushrooms are carefully dehydrated from fresh harvests to lock in nutrition and extend shelf life. Simply soak in warm water before adding to soups, pasta, noodles, or curries.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Vitamin B-complex, Potassium, Phosphorus and Iron.`, 
+  type: "pink_dry", 
+  stock: 50 
+},
+
 ];
 
 // PGF Loader Helpers
@@ -154,7 +179,7 @@ async function initProductDetailPage() {
   }
 
   const isBulk = product.bulk || product.id === 6;
-  const isFresh = product.id === 1 || product.type === 'green';
+  const isFresh = product.id === 1 || product.id === 7 || product.type === 'green' || product.type === 'pink_green';
   const isDirectWhatsApp = isBulk || isFresh;
 
   container.innerHTML = `

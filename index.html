@@ -915,6 +915,12 @@
               <form onsubmit="saveDailyDryStockEntry(event)">
                 <label>Select Production Date: <input type="date" id="dryLogDate" required></label>
                 <input type="number" step="0.01" id="dryLogQty" placeholder="Weight of Dry Mushroom (kg)" required>
+                <label>Dry Mushroom Variety:
+  <select id="dryLogVariety" required>
+    <option value="Dry">Regular Dry Oyster Mushroom</option>
+    <option value="Pink Dry">Dry Pink Oyster Mushroom</option>
+  </select>
+</label>
                 <input type="text" id="dryLogNotes" placeholder="Context / Batch Description (e.g. Polyhouse 1 Dry Yield)" required>
                 <button type="submit" style="background:#ca8a04;">+ Add Daily Dry Stock</button>
               </form>
@@ -1080,6 +1086,8 @@
                     <option value="Papad">Adad Mushroom Papad Lot</option>
                     <option value="Green">Fresh Green Oyster Mushroom Bulk Lot</option>
                     <option value="Powder">Fine Ground Spore Mushroom Powder Lot</option>
+                    <option value="Pink Dry">Dried Pink Oyster Mushroom Lot</option>
+                    <option value="Pink Green">Fresh Pink Oyster Mushroom Lot</option>
                   </select>
                 </label>
                 
@@ -1149,6 +1157,8 @@
                   <option value="Khakhra Lots">Khakhra Production Raw Multi-Lots</option>
                   <option value="Papad Lots">Papad Production Raw Multi-Lots</option>
                   <option value="Green">Green Mushroom Base Inward Spores</option>
+                  <option value="Pink Dry">Dried Pink Oyster Mushroom Lot</option>
+                  <option value="Pink Green">Fresh Pink Oyster Mushroom Lot</option>
                  </select>
                 </label>
                 

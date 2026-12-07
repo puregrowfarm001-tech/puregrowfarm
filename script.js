@@ -28,8 +28,10 @@ const ADMIN_USERS = [
 ];
 
 const BASE_PRODUCTS = [
-  { id: 1, name: "Fresh Green Oyster Mushroom", price: 180, delivery: 50, unit: "1kg", image: "mushroom/Screenshot 2025-10-24 154001.png", detail: "Freshly harvested oyster mushrooms, carefully packed to deliver freshness and quality.", type: "green", stock: 0 },
-  { id: 2, name: "Dried Oyster Mushroom", price: 800, delivery: 40, unit: "1kg pack", image: "mushroom/oyst dry.webp", detail: "Carefully dried oyster mushrooms to preserve their natural flavour and quality.", type: "dry", stock: 0 },
+  { id: 1, name: "Fresh blue Oyster Mushroom", price: 180, delivery: 50, unit: "1kg", image: "mushroom/Screenshot 2025-10-24 154001.png", detail: "Freshly harvested green oyster mushrooms, carefully packed to deliver freshness and quality.", type: "green", stock: 0 },
+  { id: 7, name: "Fresh Pink Oyster Mushroom", price: 200, delivery: 50, unit: "1kg", image: "mushroom/pink fresh.png", detail: "Freshly harvested exotic pink oyster mushrooms, rich in protein, antioxidants and natural flavour.", type: "pink_green", stock: 0 },
+  { id: 2, name: "Dried blue Oyster Mushroom", price: 800, delivery: 40, unit: "1kg pack", image: "mushroom/oyst dry.webp", detail: "Carefully dried oyster mushrooms to preserve their natural flavour and quality.", type: "dry", stock: 0 },
+  { id: 8, name: "Dried Pink Oyster Mushroom", price: 900, delivery: 40, unit: "1kg pack", image: "mushroom/pink dry.png", detail: "Carefully dehydrated pink oyster mushrooms for long shelf life, soups, curries and gourmet cooking.", type: "pink_dry", stock: 0 },
   { id: 3, name: "Oyster Mushroom Powder", price: 130, delivery: 30, unit: "100gm pack", image: "mushroom/oyster powder.png", detail: "Finely processed oyster mushroom powder for soups, curries, and healthy recipes.", type: "powder", stock: 0 },
   { id: 4, name: "Methi Mushroom Khakhra", price: 70, delivery: 20, unit: "200gm pack", image: "mushroom/methikhakhra2.png", detail: "Crispy and flavourful methi khakhra enriched with oyster mushroom powder.", type: "khakhra", stock: 0 },
   { id: 5, name: "Adad Mushroom Papad", price: 120, delivery: 25, unit: "1 pack", image: "mushroom/adadpapad2.png", detail: "Traditional adad papad enriched with mushroom powder for a unique flavour.", type: "papad", stock: 0 },
@@ -68,7 +70,9 @@ let currentUser = JSON.parse(localStorage.getItem('pgf_session')) || null;
 function getOrderProductImage(orderProductsText) {
   const text = (orderProductsText || "").toLowerCase();
   if (text.includes("khakhra")) return "mushroom/methikhakhra2.png"; 
-  if (text.includes("papad")) return "mushroom/adadpapad2.png";   
+  if (text.includes("papad")) return "mushroom/adadpapad2.png"; 
+  if (text.includes("pink") && text.includes("dry")) return "mushroom/pink dry.png";
+if (text.includes("pink")) return "mushroom/pink fresh.png";  
   if (text.includes("dry") || text.includes("dried")) return "mushroom/oyst dry.webp";
   if (text.includes("powder")) return "mushroom/oyster powder.png";
   if (text.includes("green") || text.includes("fresh")) return "mushroom/Screenshot 2025-10-24 154001.png";
@@ -1868,20 +1872,38 @@ function renderAdminLiveStockSummary() {
   if (!container) return;
 
   const dryProd = products.find(p => p.type === "dry") || { stock: 0 };
+  const pinkDryProd = products.find(p => p.type === "pink_dry") || { stock: 0 };
   const powderProd = products.find(p => p.type === "powder") || { stock: 0 };
   const khakhraProd = products.find(p => p.type === "khakhra") || { stock: 0 };
   const papadProd = products.find(p => p.type === "papad") || { stock: 0 };
 
-  const totalDailyDryKg = dailyDryStockRegistry.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+  // 1. Regular Dry Mushroom Stock (Pink ko chhodkar)
+  const totalDailyDryKg = dailyDryStockRegistry
+    .filter(item => item && !(item.notes || "").toLowerCase().includes("pink"))
+    .reduce((sum, item) => sum + Number(item.qty || 0), 0);
   
   const totalBuyDryKg = purchasesRegistry
-    .filter(p => p && p.product && p.product.toLowerCase().includes("dry"))
+    .filter(p => p && p.product && p.product.toLowerCase().includes("dry") && !p.product.toLowerCase().includes("pink"))
     .reduce((sum, p) => sum + Number(p.qty || 0), 0);
 
   const totalSellDryKg = salesRegistry
-    .filter(s => s && s.product && s.product.toLowerCase().includes("dry"))
+    .filter(s => s && s.product && s.product.toLowerCase().includes("dry") && !s.product.toLowerCase().includes("pink"))
     .reduce((sum, s) => sum + Number(s.qty || 0), 0);
 
+  // 2. Dry Pink Oyster Mushroom Stock (Alag Calculation)
+  const totalDailyPinkDryKg = dailyDryStockRegistry
+    .filter(item => item && (item.notes || "").toLowerCase().includes("pink"))
+    .reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+  const totalBuyPinkDryKg = purchasesRegistry
+    .filter(p => p && p.product && p.product.toLowerCase().includes("pink") && p.product.toLowerCase().includes("dry"))
+    .reduce((sum, p) => sum + Number(p.qty || 0), 0);
+
+  const totalSellPinkDryKg = salesRegistry
+    .filter(s => s && s.product && s.product.toLowerCase().includes("pink") && s.product.toLowerCase().includes("dry"))
+    .reduce((sum, s) => sum + Number(s.qty || 0), 0);
+
+  // 3. Powder, Khakhra & Papad Stock
   const totalBuyPowderKg = purchasesRegistry
     .filter(p => p && p.product && p.product.toLowerCase().includes("powder"))
     .reduce((sum, p) => sum + Number(p.qty || 0), 0);
@@ -1908,13 +1930,17 @@ function renderAdminLiveStockSummary() {
     .filter(s => s && s.product && s.product.toLowerCase().includes("papad"))
     .reduce((sum, s) => sum + Number(s.qty || 0), 0);
 
-  // Helper function to extract exact ordered quantity from product string (e.g., "[x5]")
-  function getOrderQty(productsText, keyword) {
+  // Helper function to extract exact ordered quantity from product string
+  function getOrderQty(productsText, keyword, excludeKeyword = "") {
     try {
       let total = 0;
       const parts = productsText.split(',');
       parts.forEach(part => {
-        if (part.toLowerCase().includes(keyword)) {
+        const lowerPart = part.toLowerCase();
+        const hasKeyword = lowerPart.includes(keyword);
+        const hasExcluded = excludeKeyword ? lowerPart.includes(excludeKeyword) : false;
+
+        if (hasKeyword && !hasExcluded) {
           const match = part.match(/\[x(\d+)\]/);
           if (match && match[1]) {
             total += parseInt(match[1], 10);
@@ -1929,36 +1955,29 @@ function renderAdminLiveStockSummary() {
     }
   }
 
-  const totalOrderDryKg = orderRegistry
-    .filter(o => o && o.status && (o.status === 'Approved' || o.status === 'Delivered') && o.products && o.products.toLowerCase().includes("dry"))
-    .reduce((sum, o) => sum + getOrderQty(o.products, "dry"), 0);
+  // Online Approved/Delivered Orders Calculation
+  const approvedOrders = orderRegistry.filter(o => o && o.status && (o.status === 'Approved' || o.status === 'Delivered') && o.products);
 
-  const totalOrderPowder = orderRegistry
-    .filter(o => o && o.status && (o.status === 'Approved' || o.status === 'Delivered') && o.products && o.products.toLowerCase().includes("powder"))
-    .reduce((sum, o) => sum + getOrderQty(o.products, "powder"), 0);
+  const totalOrderDryKg = approvedOrders.reduce((sum, o) => sum + getOrderQty(o.products, "dry", "pink"), 0);
+  const totalOrderPinkDryKg = approvedOrders.reduce((sum, o) => sum + getOrderQty(o.products, "pink"), 0);
+  const totalOrderPowder = approvedOrders.reduce((sum, o) => sum + getOrderQty(o.products, "powder"), 0);
+  const totalOrderKhakhra = approvedOrders.reduce((sum, o) => sum + getOrderQty(o.products, "khakhra"), 0);
+  const totalOrderPapad = approvedOrders.reduce((sum, o) => sum + getOrderQty(o.products, "papad"), 0);
 
-  const totalOrderKhakhra = orderRegistry
-    .filter(o => o && o.status && (o.status === 'Approved' || o.status === 'Delivered') && o.products && o.products.toLowerCase().includes("khakhra"))
-    .reduce((sum, o) => sum + getOrderQty(o.products, "khakhra"), 0);
-
-  const totalOrderPapad = orderRegistry
-    .filter(o => o && o.status && (o.status === 'Approved' || o.status === 'Delivered') && o.products && o.products.toLowerCase().includes("papad"))
-    .reduce((sum, o) => sum + getOrderQty(o.products, "papad"), 0);
-
-  let calculatedDryStockKg = (totalDailyDryKg + totalBuyDryKg) - (totalOrderDryKg + totalSellDryKg);
-  if (calculatedDryStockKg < 0) calculatedDryStockKg = 0;
+  // Final Live Stock Calculations
+  let calculatedDryStockKg = Math.max(0, (totalDailyDryKg + totalBuyDryKg) - (totalOrderDryKg + totalSellDryKg));
   dryProd.stock = calculatedDryStockKg;
 
-  let calculatedPowderStock = ((calculatedDryStockKg + totalBuyPowderKg) * 10 - totalOrderPowder - totalSellPowder) / 10;
-  if (calculatedPowderStock < 0) calculatedPowderStock = 0;
+  let calculatedPinkDryStockKg = Math.max(0, (totalDailyPinkDryKg + totalBuyPinkDryKg) - (totalOrderPinkDryKg + totalSellPinkDryKg));
+  pinkDryProd.stock = calculatedPinkDryStockKg;
+
+  let calculatedPowderStock = Math.max(0, ((calculatedDryStockKg + totalBuyPowderKg) * 10 - totalOrderPowder - totalSellPowder) / 10);
   powderProd.stock = calculatedPowderStock;
 
-  let calculatedKhakhraStock = totalBuyKhakhraPackets - (totalOrderKhakhra + totalSellKhakhra);
-  if (calculatedKhakhraStock < 0) calculatedKhakhraStock = 0;
+  let calculatedKhakhraStock = Math.max(0, totalBuyKhakhraPackets - (totalOrderKhakhra + totalSellKhakhra));
   khakhraProd.stock = calculatedKhakhraStock;
 
-  let calculatedPapadStock = totalBuyPapadPackets - (totalOrderPapad + totalSellPapad);
-  if (calculatedPapadStock < 0) calculatedPapadStock = 0;
+  let calculatedPapadStock = Math.max(0, totalBuyPapadPackets - (totalOrderPapad + totalSellPapad));
   papadProd.stock = calculatedPapadStock;
 
   saveProductsToStorage();
@@ -1970,6 +1989,14 @@ function renderAdminLiveStockSummary() {
       <div style="font-size: 20px; font-weight: 900; color: ${calculatedDryStockKg > 0 ? '#a16207' : '#dc2626'}; margin: 4px 0;">${calculatedDryStockKg.toFixed(2)} kg</div>
       <div style="font-size: 11px; font-weight: bold; color: ${calculatedDryStockKg > 0 ? '#16a34a' : '#dc2626'};">
         ${calculatedDryStockKg > 0 ? '🟢 Stock Available' : '🔴 Out of Stock'}
+      </div>
+    </div>
+
+    <div style="background: ${calculatedPinkDryStockKg > 0 ? '#fdf2f8' : '#fee2e2'}; border: 1px solid ${calculatedPinkDryStockKg > 0 ? '#fbcfe8' : '#fca5a5'}; padding: 12px; border-radius: 10px;">
+      <div style="font-size: 12px; color: ${calculatedPinkDryStockKg > 0 ? '#9d174d' : '#991b1b'}; font-weight: bold;">🌸 Dry Pink Mushroom Stock</div>
+      <div style="font-size: 20px; font-weight: 900; color: ${calculatedPinkDryStockKg > 0 ? '#be185d' : '#dc2626'}; margin: 4px 0;">${calculatedPinkDryStockKg.toFixed(2)} kg</div>
+      <div style="font-size: 11px; font-weight: bold; color: ${calculatedPinkDryStockKg > 0 ? '#16a34a' : '#dc2626'};">
+        ${calculatedPinkDryStockKg > 0 ? '🟢 Stock Available' : '🔴 Out of Stock'}
       </div>
     </div>
 
@@ -2005,6 +2032,9 @@ async function saveDailyDryStockEntry(e) {
   const rawDate = document.getElementById("dryLogDate").value;
   const qty = parseFloat(document.getElementById("dryLogQty").value);
   const notes = document.getElementById("dryLogNotes").value.trim();
+  const variety = document.getElementById("dryLogVariety")?.value || "Dry";
+  const rawNotes = document.getElementById("dryLogNotes").value.trim();
+  
 
   if (isNaN(qty) || qty <= 0) {
     alert("Kripya valid dry weight dalein!");
@@ -4255,6 +4285,11 @@ async function saveAdminSale(e) {
   if (prodType === "Dry") {
     availableStock = dryProd.stock;
     stockUnitName = "kg";
+  }
+   else if (prodType === "Pink Dry") {
+    const pinkDryProd = products.find(p => p.type === "pink_dry") || { stock: 0 };
+    availableStock = pinkDryProd.stock;
+    stockUnitName = "kg";
   } else if (prodType === "Powder") {
     availableStock = powderProd.stock * 10; // Packets me convert karke check karenge
     stockUnitName = "packets";
@@ -4496,14 +4531,13 @@ function renderProducts(list = products) {
     let isAvailable = (currentStock >= 1) || product.bulk || (product.type === "green");
 
     const isBulk = product.bulk || product.id === 6;
-    const isFresh = product.id === 1 || product.type === "green";
+    const isFresh = product.id === 1 || product.id === 7 || product.type === "green" || product.type === "pink_green";
     const isDirectWhatsApp = isBulk || isFresh;
     const waNumber = farmWhatsapp || "919067891039";
     
     const waMessage = isBulk
-      ? encodeURIComponent("Hello Pure Grow Farm, I want to inquire about Bulk and Wholesale Supply.")
-      : encodeURIComponent("Hello Pure Grow Farm, I want to order Fresh Green Oyster Mushroom. Please let me know the current daily price and availability.");
-
+  ? encodeURIComponent("Hello Pure Grow Farm, I want to inquire about Bulk and Wholesale Supply.")
+  : encodeURIComponent(`Hello Pure Grow Farm, I want to order ${product.name}. Please let me know the current daily price and availability.`);
     return `
       <article class="product" onclick="if(!event.target.closest('button') && !event.target.closest('a')) window.location.href='product-detail.html?id=${product.id}'" style="cursor: pointer;">
         <img src="${product.image}" alt="${product.name}">
@@ -7384,7 +7418,7 @@ function renderAdminProductPricingCards() {
   if (!container) return;
 
   // 🛑 Fresh Green (id: 1) aur Bulk (id: 6 ya bulk: true) ko filter karke hata diya gaya hai
-  const editableProducts = products.filter(p => p.id !== 1 && p.id !== 6 && !p.bulk && p.type !== 'green');
+  const editableProducts = products.filter(p => p.id !== 1 && p.id !== 7 && p.id !== 6 && !p.bulk && p.type !== 'green' && p.type !== 'pink_green');
 
   container.innerHTML = editableProducts.map(p => `
     <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:16px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">

@@ -29,9 +29,9 @@ const ADMIN_USERS = [
 
 const BASE_PRODUCTS = [
   { id: 1, name: "Fresh blue Oyster Mushroom", price: 180, delivery: 50, unit: "1kg", image: "mushroom/Screenshot 2025-10-24 154001.png", detail: "Freshly harvested green oyster mushrooms, carefully packed to deliver freshness and quality.", type: "green", stock: 0 },
-  { id: 7, name: "Fresh Pink Oyster Mushroom", price: 200, delivery: 50, unit: "1kg", image: "mushroom/pink fresh.png", detail: "Freshly harvested exotic pink oyster mushrooms, rich in protein, antioxidants and natural flavour.", type: "pink_green", stock: 0 },
+  { id: 7, name: "Fresh Pink Oyster Mushroom", price: 200, delivery: 50, unit: "1kg", image: "mushroom/fresh pink 1.jpg", detail: "Freshly harvested exotic pink oyster mushrooms, rich in protein, antioxidants and natural flavour.", type: "pink_green", stock: 0 },
   { id: 2, name: "Dried blue Oyster Mushroom", price: 800, delivery: 40, unit: "1kg pack", image: "mushroom/oyst dry.webp", detail: "Carefully dried oyster mushrooms to preserve their natural flavour and quality.", type: "dry", stock: 0 },
-  { id: 8, name: "Dried Pink Oyster Mushroom", price: 900, delivery: 40, unit: "1kg pack", image: "mushroom/pink dry.png", detail: "Carefully dehydrated pink oyster mushrooms for long shelf life, soups, curries and gourmet cooking.", type: "pink_dry", stock: 0 },
+  { id: 8, name: "Dried Pink Oyster Mushroom", price: 900, delivery: 40, unit: "1kg pack", image: "mushroom/dry pink 1.jpg", detail: "Carefully dehydrated pink oyster mushrooms for long shelf life, soups, curries and gourmet cooking.", type: "pink_dry", stock: 0 },
   { id: 3, name: "Oyster Mushroom Powder", price: 130, delivery: 30, unit: "100gm pack", image: "mushroom/oyster powder.png", detail: "Finely processed oyster mushroom powder for soups, curries, and healthy recipes.", type: "powder", stock: 0 },
   { id: 4, name: "Methi Mushroom Khakhra", price: 70, delivery: 20, unit: "200gm pack", image: "mushroom/methikhakhra2.png", detail: "Crispy and flavourful methi khakhra enriched with oyster mushroom powder.", type: "khakhra", stock: 0 },
   { id: 5, name: "Adad Mushroom Papad", price: 120, delivery: 25, unit: "1 pack", image: "mushroom/adadpapad2.png", detail: "Traditional adad papad enriched with mushroom powder for a unique flavour.", type: "papad", stock: 0 },
@@ -354,12 +354,17 @@ function switchAuthBox(boxId) {
 
 async function triggerAdminView() {
 
-  // Mobile screen par Admin ko Laptop (Desktop) view dene ke liye
+// Mobile par Laptop (Desktop) view dene ke liye, aur Laptop par 100% normal scale rakhne ke liye
 const viewportMeta = document.querySelector('meta[name="viewport"]');
 if (viewportMeta) {
-  viewportMeta.setAttribute('content', 'width=1280, initial-scale=0.32, user-scalable=yes');
+  if (window.innerWidth <= 1024) {
+    // Agar Mobile ya Tablet hai toh Laptop jaisa zoom-out view dikhaye
+    viewportMeta.setAttribute('content', 'width=1280, initial-scale=0.32, user-scalable=yes');
+  } else {
+    // Agar asli Laptop / Desktop hai toh exact 100% normal laptop view rakhe
+    viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1');
+  }
 }
-
 
   await fetchProductPricingFromCloud();
 renderAdminProductPricingCards();

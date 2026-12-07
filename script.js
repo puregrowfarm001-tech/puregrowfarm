@@ -6959,33 +6959,63 @@ function applyCurrentBatchToForms() {
   }
 } 
 // =========================================================
-// NO-LIMIT DYNAMIC QR CODE & UPI PAYMENT SYSTEM (₹1 to ₹1,00,000)
+// NO-LIMIT DYNAMIC QR CODE + DIRECT DOWNLOAD (₹1 to ₹1,00,000)
 // =========================================================
+
+async function downloadPaymentQrImage(qrUrl, amount) {
+  try {
+    const response = await fetch(qrUrl);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = `PureGrowFarm_QR_Rs_${amount}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  } catch (err) {
+    // Fallback: Agar browser direct blob block kare toh new tab mein open karega
+    window.open(qrUrl, "_blank");
+  }
+}
 
 function buildNoLimitPaymentBox(mode, amount) {
   const formattedAmount = Number(amount).toFixed(2);
-  // Dynamic UPI String (Bina kisi ₹2000 intent block ke QR scan ke liye)
   const upiData = `upi://pay?pa=${farmUpiId}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR`;
-  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiData)}`;
+  // High-resolution (300x300) QR taaki gallery se scan karne par clear read ho
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(upiData)}`;
 
   return `
     <div style="background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:12px; text-align:center; margin-top:6px;">
       <div style="font-size:13px; font-weight:800; color:#15803d; margin-bottom:6px;">
-        📲 Scan QR with ${mode} / Any UPI App (No ₹2,000 Limit)
+        📲 Scan or Download QR for ${mode} (No ₹2,000 Limit)
       </div>
-      <img src="${qrImageUrl}" alt="Scan & Pay QR" style="width:170px; height:170px; border:1px solid #e2e8f0; border-radius:8px; padding:6px; background:#fff; margin:4px auto; display:block;">
+      
+      <img src="${qrImageUrl}" alt="Scan & Pay QR" style="width:175px; height:175px; border:1px solid #e2e8f0; border-radius:8px; padding:6px; background:#fff; margin:4px auto; display:block;">
+      
       <div style="font-size:14px; font-weight:900; color:#0f172a; margin:6px 0;">
         Payable Amount: <span style="color:#16a34a;">₹${formattedAmount}</span>
       </div>
-      <div style="font-size:11.5px; color:#475569; margin-bottom:6px;">
-        Ya direct UPI ID par pay karein:
+
+      <!-- Download QR & Copy UPI Buttons -->
+      <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0;">
+        <button type="button" style="padding:6px 12px; min-height:auto; font-size:12px; background:#16a34a; font-weight:bold; border-radius:6px;" onclick="downloadPaymentQrImage('${qrImageUrl}', '${formattedAmount}')">
+          📥 Download QR Image
+        </button>
+        <button type="button" style="padding:6px 12px; min-height:auto; font-size:12px; background:#0284c7; font-weight:bold; border-radius:6px;" onclick="copyToClipboard('${farmUpiId}')">
+          📋 Copy UPI ID
+        </button>
       </div>
-      <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
-        <code style="background:#f1f5f9; padding:4px 8px; border-radius:6px; font-weight:bold; color:#0f172a; font-size:12px;">${farmUpiId}</code>
-        <button type="button" style="padding:4px 10px; min-height:auto; font-size:11px; background:#0284c7;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy UPI</button>
+
+      <div style="font-size:11.5px; color:#475569; margin-top:4px;">
+        UPI ID: <code style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-weight:bold; color:#0f172a;">${farmUpiId}</code>
       </div>
-      <div style="font-size:11px; color:#166534; margin-top:8px; font-weight:600;">
-        ✅ Payment complete hone ke baad neeche 12-digit UTR / Transaction ID dalein.
+
+      <div style="font-size:11px; color:#166534; margin-top:8px; font-weight:600; background:#f0fdf4; padding:6px; border-radius:6px;">
+        💡 Same phone se pay karne ke liye <strong>"Download QR Image"</strong> dabayein, phir ${mode} mein jakar Gallery se QR scan karein aur neeche 12-digit UTR dalein.
       </div>
     </div>
   `;

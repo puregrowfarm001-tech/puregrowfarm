@@ -142,7 +142,13 @@ async function initProductDetailPage() {
   const params = new URLSearchParams(window.location.search);
   const prodId = parseInt(params.get("id"), 10) || 1;
 
-  let localProducts = JSON.parse(localStorage.getItem('pgf_live_products')) || BASE_PRODUCTS;
+  const cachedList = JSON.parse(localStorage.getItem('pgf_live_products')) || [];
+let localProducts = BASE_PRODUCTS.map(baseItem => {
+  const found = cachedList.find(p => p.id === baseItem.id);
+  return found
+    ? { ...baseItem, price: found.price, delivery: found.delivery, stock: found.stock }
+    : baseItem;
+});
 
   // Supabase se dynamic price & delivery charge fetch
   try {

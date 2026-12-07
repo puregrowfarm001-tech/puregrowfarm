@@ -38,7 +38,15 @@ const BASE_PRODUCTS = [
   { id: 6, name: "Bulk and Wholesale Supply", price: 0, delivery: 0, unit: "Custom", bulk: true, image: "mushroom/bulk.png", detail: "Reliable mushroom supply for restaurants, retailers, wholesalers, and businesses.", stock: 99999 }
 ];
 
-let products = JSON.parse(localStorage.getItem('pgf_live_products')) || BASE_PRODUCTS;
+// Purane localStorage cache ke saath naye BASE_PRODUCTS (ID 7, 8) ko automatic merge karein
+const savedLocalProducts = JSON.parse(localStorage.getItem('pgf_live_products')) || [];
+let products = BASE_PRODUCTS.map(baseItem => {
+  const cachedItem = savedLocalProducts.find(p => p.id === baseItem.id);
+  return cachedItem
+    ? { ...baseItem, price: cachedItem.price, delivery: cachedItem.delivery, stock: cachedItem.stock }
+    : baseItem;
+});
+saveProductsToStorage();
 const cart = new Map();
 
 function saveProductsToStorage() {

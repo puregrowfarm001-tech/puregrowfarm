@@ -4687,9 +4687,12 @@ function renderCart() {
 }
 
 // Specific App URL Generator & App Installation Detector
+// Specific App URL Generator & App Installation Detector
 function launchSpecificUpiApp(mode, amount, onAppMissing, onAppFound) {
-  const upiQuery = `pa=${encodeURIComponent(farmUpiId)}&pn=${encodeURIComponent(farmName)}&am=${amount}&cu=INR`;
-  let appUrl = "";
+  const formattedAmount = Number(amount).toFixed(2);
+  const upiQuery = `pa=${encodeURIComponent(farmUpiId)}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR`;
+
+  let appUrl = `upi://pay?${upiQuery}`;
 
   if (mode === "GPay") {
     appUrl = `tez://upi/pay?${upiQuery}`;
@@ -4697,34 +4700,18 @@ function launchSpecificUpiApp(mode, amount, onAppMissing, onAppFound) {
     appUrl = `phonepe://pay?${upiQuery}`;
   } else if (mode === "Paytm") {
     appUrl = `paytmmp://pay?${upiQuery}`;
-  } else {
-    appUrl = `upi://pay?${upiQuery}`;
   }
 
-  let appOpened = false;
+  // UTR box ko turant unlock karein taaki user payment ke baad UTR daal sake
+  if (typeof onAppFound === "function") {
+    onAppFound();
+  }
 
-  // Agar user ke phone me app open hogi, to page hide / blur hoga
-  const handleVisibilityChange = () => {
-    if (document.hidden) {
-      appOpened = true;
-      if (typeof onAppFound === "function") onAppFound();
-    }
-  };
-
-  document.addEventListener("visibilitychange", handleVisibilityChange, { once: true });
-
-  // Deep-link trigger karein
-  window.location.href = appUrl;
-
-  // 2.5 seconds ke andar check karein agar app nahi khuli
-  setTimeout(() => {
-    document.removeEventListener("visibilitychange", handleVisibilityChange);
-    if (!appOpened && !document.hidden) {
-      if (typeof onAppMissing === "function") onAppMissing();
-    } else {
-      if (typeof onAppFound === "function") onAppFound();
-    }
-  }, 2500);
+  try {
+    window.location.href = appUrl;
+  } catch (err) {
+    console.warn("Direct app launch blocked by browser:", err);
+  }
 }
 
 function openProductPayment() {
@@ -4737,46 +4724,32 @@ function openProductPayment() {
   if (!mode || !cart.size) {
     txnInput.value = "";
     txnInput.disabled = true;
+    txnInput.classList.add("step-locked");
     confirmBtn.disabled = true;
     if (helpEl) helpEl.style.display = "none";
     validateOrderForm();
     return;
   }
 
-  // Pehle input aur button ko lock karein jab tak app verify na ho
-  txnInput.disabled = true;
-  confirmBtn.disabled = true;
-
-  if (helpEl) {
-    helpEl.style.display = "block";
-    helpEl.style.background = "#eef7ee";
-    helpEl.style.color = "#246e33";
-    helpEl.textContent = `Opening ${mode} for Rs ${bill.total}...`;
-  }
-
   launchSpecificUpiApp(
     mode,
     bill.total,
-    // Callback: Agar app phone me NAHI mili
-    () => {
-      txnInput.disabled = true;
-      confirmBtn.disabled = true;
-      if (helpEl) {
-        helpEl.style.background = "#fee2e2";
-        helpEl.style.color = "#991b1b";
-        helpEl.textContent = `⚠️ Aapke phone me ${mode} app install nahi hai! Kripya dusra payment option chunein.`;
-      }
-      alert(`⚠️ ${mode} app aapke mobile me nahi mili!\n\nKripya dusri app select karein ya payment app install karein. Iske bina order confirm nahi ho sakta.`);
-      document.getElementById("paymentMode").value = "";
-      validateOrderForm();
-    },
-    // Callback: Agar app phone me successfully OPEN ho gayi
+    null,
     () => {
       txnInput.disabled = false;
+      txnInput.classList.remove("step-locked");
       if (helpEl) {
-        helpEl.style.background = "#eef7ee";
-        helpEl.style.color = "#246e33";
-        helpEl.textContent = `✅ ${mode} open ho chuki hai. Payment pura karke niche UTR / Transaction ID dalein.`;
+        helpEl.style.display = "block";
+        helpEl.style.background = "#f0fdf4";
+        helpEl.style.color = "#166534";
+        helpEl.innerHTML = `
+          ✅ <strong>${mode}</strong> open ho raha hai (Amount: <strong>₹${bill.total}</strong>).<br>
+          <span style="font-size:12px; color:#334155;">
+            Agar app mein limit error aaye, toh direct is UPI ID par pay karein: 
+            <code style="background:#fff; padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px;">${farmUpiId}</code>
+            <button type="button" style="padding:2px 8px; min-height:auto; font-size:11px; margin-left:4px;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy</button>
+          </span>
+        `;
       }
       validateOrderForm();
     }
@@ -7041,46 +7014,32 @@ function openDynamicVisitPayment(type) {
   if (!mode) {
     txnInput.value = "";
     txnInput.disabled = true;
+    txnInput.classList.add("step-locked");
     submitBtn.disabled = true;
     if (helpEl) helpEl.style.display = "none";
     if (isStudent) validateStudentForm(); else validateFarmerForm();
     return;
   }
 
-  // Default lock karein
-  txnInput.disabled = true;
-  submitBtn.disabled = true;
-
-  if (helpEl) {
-    helpEl.style.display = "block";
-    helpEl.style.background = "#eef7ee";
-    helpEl.style.color = "#246e33";
-    helpEl.textContent = `Opening ${mode} for program fee Rs ${amount}...`;
-  }
-
   launchSpecificUpiApp(
     mode,
     amount,
-    // Callback: Agar app phone me NAHI mili
-    () => {
-      txnInput.disabled = true;
-      submitBtn.disabled = true;
-      if (helpEl) {
-        helpEl.style.background = "#fee2e2";
-        helpEl.style.color = "#991b1b";
-        helpEl.textContent = `⚠️ Aapke phone me ${mode} app install nahi hai! Kripya dusra payment option chunein.`;
-      }
-      alert(`⚠️ ${mode} app aapke mobile me nahi mili!\n\nKripya wahi option select karein jo aapke phone me install ho. Iske bina registration confirm nahi hoga.`);
-      document.getElementById(modeSelectId).value = "";
-      if (isStudent) validateStudentForm(); else validateFarmerForm();
-    },
-    // Callback: Agar app phone me OPEN ho gayi
+    null,
     () => {
       txnInput.disabled = false;
+      txnInput.classList.remove("step-locked");
       if (helpEl) {
-        helpEl.style.background = "#eef7ee";
-        helpEl.style.color = "#246e33";
-        helpEl.textContent = `✅ ${mode} open ho chuki hai. Payment ke baad 12-digit UTR ID enter karein.`;
+        helpEl.style.display = "block";
+        helpEl.style.background = "#f0fdf4";
+        helpEl.style.color = "#166534";
+        helpEl.innerHTML = `
+          ✅ <strong>${mode}</strong> open ho raha hai (Fee: <strong>₹${amount}</strong>).<br>
+          <span style="font-size:12px; color:#334155;">
+            Agar app mein limit error aaye, toh direct is UPI ID par pay karein: 
+            <code style="background:#fff; padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px;">${farmUpiId}</code>
+            <button type="button" style="padding:2px 8px; min-height:auto; font-size:11px; margin-left:4px;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy</button>
+          </span>
+        `;
       }
       if (isStudent) validateStudentForm(); else validateFarmerForm();
     }

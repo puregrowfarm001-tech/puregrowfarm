@@ -353,6 +353,14 @@ function switchAuthBox(boxId) {
 }
 
 async function triggerAdminView() {
+
+  // Mobile screen par Admin ko Laptop (Desktop) view dene ke liye
+const viewportMeta = document.querySelector('meta[name="viewport"]');
+if (viewportMeta) {
+  viewportMeta.setAttribute('content', 'width=1280, initial-scale=0.32, user-scalable=yes');
+}
+
+
   await fetchProductPricingFromCloud();
 renderAdminProductPricingCards();
 // 1. Subtitle hide karein (Sirf Logo + Pure Grow Farm dikhega)
@@ -497,6 +505,14 @@ renderAdminProductPricingCards();
 function exitAdminPanel() { handleLogout(); }
 
 async function checkUserSession() {
+
+  // Normal customer view ke liye mobile-friendly viewport restore karein
+const viewportMeta = document.querySelector('meta[name="viewport"]');
+if (viewportMeta && (!currentUser || !currentUser.isAdmin)) {
+  viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1');
+}
+
+
   document.body.classList.remove("admin-mode-active");
   const mainFooter = document.getElementById("mainWebsiteFooter");
   if (mainFooter) mainFooter.style.display = "block";

@@ -4273,37 +4273,40 @@ async function saveAdminSale(e) {
   const notes = document.getElementById("saleNotes") ? document.getElementById("saleNotes").value.trim() : "";
   const prodType = document.getElementById("saleProduct").value;
 
-  // 🛑 Strict Stock Availability Check
-  const dryProd = products.find(p => p.type === "dry") || { stock: 0 };
-  const powderProd = products.find(p => p.type === "powder") || { stock: 0 };
-  const khakhraProd = products.find(p => p.type === "khakhra") || { stock: 0 };
-  const papadProd = products.find(p => p.type === "papad") || { stock: 0 };
+  // 🛑 Stock Availability Check (Sirf Packaged Inventory Items ke liye)
+  const stockTrackedItems = ["Dry", "Pink Dry", "Powder", "Khakhra", "Papad"];
 
-  let availableStock = 0;
-  let stockUnitName = "units";
-
-  if (prodType === "Dry") {
-    availableStock = dryProd.stock;
-    stockUnitName = "kg";
-  }
-   else if (prodType === "Pink Dry") {
+  if (stockTrackedItems.includes(prodType)) {
+    const dryProd = products.find(p => p.type === "dry") || { stock: 0 };
     const pinkDryProd = products.find(p => p.type === "pink_dry") || { stock: 0 };
-    availableStock = pinkDryProd.stock;
-    stockUnitName = "kg";
-  } else if (prodType === "Powder") {
-    availableStock = powderProd.stock * 10; // Packets me convert karke check karenge
-    stockUnitName = "packets";
-  } else if (prodType === "Khakhra") {
-    availableStock = khakhraProd.stock;
-    stockUnitName = "packs";
-  } else if (prodType === "Papad") {
-    availableStock = papadProd.stock;
-    stockUnitName = "packs";
-  }
+    const powderProd = products.find(p => p.type === "powder") || { stock: 0 };
+    const khakhraProd = products.find(p => p.type === "khakhra") || { stock: 0 };
+    const papadProd = products.find(p => p.type === "papad") || { stock: 0 };
 
-  if (qty > availableStock) {
-    alert(`❌ Stock me utna item available nahi hai!\n\n• Requested Sale Qty: ${qty} ${stockUnitName}\n• Available Stock: ${availableStock.toFixed(2)} ${stockUnitName}\n\nKripya pehle stock add karein.`);
-    return;
+    let availableStock = 0;
+    let stockUnitName = "units";
+
+    if (prodType === "Dry") {
+      availableStock = dryProd.stock;
+      stockUnitName = "kg";
+    } else if (prodType === "Pink Dry") {
+      availableStock = pinkDryProd.stock;
+      stockUnitName = "kg";
+    } else if (prodType === "Powder") {
+      availableStock = powderProd.stock * 10;
+      stockUnitName = "packets";
+    } else if (prodType === "Khakhra") {
+      availableStock = khakhraProd.stock;
+      stockUnitName = "packs";
+    } else if (prodType === "Papad") {
+      availableStock = papadProd.stock;
+      stockUnitName = "packs";
+    }
+
+    if (qty > availableStock) {
+      alert(`❌ Stock me utna item available nahi hai!\n\n• Requested Sale Qty: ${qty} ${stockUnitName}\n• Available Stock: ${availableStock.toFixed(2)} ${stockUnitName}\n\nKripya pehle stock add karein.`);
+      return;
+    }
   }
 
   const subtotal = qty * rate;

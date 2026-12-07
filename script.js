@@ -4686,75 +4686,9 @@ function renderCart() {
   validateOrderForm();
 }
 
-// Specific App URL Generator & App Installation Detector
-// Specific App URL Generator & App Installation Detector
-function launchSpecificUpiApp(mode, amount, onAppMissing, onAppFound) {
-  const formattedAmount = Number(amount).toFixed(2);
-  const upiQuery = `pa=${encodeURIComponent(farmUpiId)}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR`;
 
-  let appUrl = `upi://pay?${upiQuery}`;
 
-  if (mode === "GPay") {
-    appUrl = `tez://upi/pay?${upiQuery}`;
-  } else if (mode === "PhonePe") {
-    appUrl = `phonepe://pay?${upiQuery}`;
-  } else if (mode === "Paytm") {
-    appUrl = `paytmmp://pay?${upiQuery}`;
-  }
 
-  // UTR box ko turant unlock karein taaki user payment ke baad UTR daal sake
-  if (typeof onAppFound === "function") {
-    onAppFound();
-  }
-
-  try {
-    window.location.href = appUrl;
-  } catch (err) {
-    console.warn("Direct app launch blocked by browser:", err);
-  }
-}
-
-function openProductPayment() {
-  const mode = document.getElementById("paymentMode").value;
-  const bill = getTotals();
-  const helpEl = document.getElementById("productPaymentHelp");
-  const txnInput = document.getElementById("paymentId");
-  const confirmBtn = document.getElementById("confirmOrderBtn");
-
-  if (!mode || !cart.size) {
-    txnInput.value = "";
-    txnInput.disabled = true;
-    txnInput.classList.add("step-locked");
-    confirmBtn.disabled = true;
-    if (helpEl) helpEl.style.display = "none";
-    validateOrderForm();
-    return;
-  }
-
-  launchSpecificUpiApp(
-    mode,
-    bill.total,
-    null,
-    () => {
-      txnInput.disabled = false;
-      txnInput.classList.remove("step-locked");
-      if (helpEl) {
-        helpEl.style.display = "block";
-        helpEl.style.background = "#f0fdf4";
-        helpEl.style.color = "#166534";
-        helpEl.innerHTML = `
-          ✅ <strong>${mode}</strong> open ho raha hai (Amount: <strong>₹${bill.total}</strong>).<br>
-          <span style="font-size:12px; color:#334155;">
-            Agar app mein limit error aaye, toh direct is UPI ID par pay karein: 
-            <code style="background:#fff; padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px;">${farmUpiId}</code>
-            <button type="button" style="padding:2px 8px; min-height:auto; font-size:11px; margin-left:4px;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy</button>
-          </span>
-        `;
-      }
-      validateOrderForm();
-    }
-  );
-}
 
 function validateOrderForm() {
   const address = document.getElementById("address") ? document.getElementById("address").value.trim() : "";
@@ -6990,8 +6924,71 @@ function applyCurrentBatchToForms() {
     }
   }
 } 
+// =========================================================
+// NO-LIMIT DYNAMIC QR CODE & UPI PAYMENT SYSTEM (₹1 to ₹1,00,000)
+// =========================================================
 
-// 6. Dynamic Payment Trigger with Admin fee from cloud
+function buildNoLimitPaymentBox(mode, amount) {
+  const formattedAmount = Number(amount).toFixed(2);
+  // Dynamic UPI String (Bina kisi ₹2000 intent block ke QR scan ke liye)
+  const upiData = `upi://pay?pa=${farmUpiId}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR`;
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiData)}`;
+
+  return `
+    <div style="background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:12px; text-align:center; margin-top:6px;">
+      <div style="font-size:13px; font-weight:800; color:#15803d; margin-bottom:6px;">
+        📲 Scan QR with ${mode} / Any UPI App (No ₹2,000 Limit)
+      </div>
+      <img src="${qrImageUrl}" alt="Scan & Pay QR" style="width:170px; height:170px; border:1px solid #e2e8f0; border-radius:8px; padding:6px; background:#fff; margin:4px auto; display:block;">
+      <div style="font-size:14px; font-weight:900; color:#0f172a; margin:6px 0;">
+        Payable Amount: <span style="color:#16a34a;">₹${formattedAmount}</span>
+      </div>
+      <div style="font-size:11.5px; color:#475569; margin-bottom:6px;">
+        Ya direct UPI ID par pay karein:
+      </div>
+      <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
+        <code style="background:#f1f5f9; padding:4px 8px; border-radius:6px; font-weight:bold; color:#0f172a; font-size:12px;">${farmUpiId}</code>
+        <button type="button" style="padding:4px 10px; min-height:auto; font-size:11px; background:#0284c7;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy UPI</button>
+      </div>
+      <div style="font-size:11px; color:#166534; margin-top:8px; font-weight:600;">
+        ✅ Payment complete hone ke baad neeche 12-digit UTR / Transaction ID dalein.
+      </div>
+    </div>
+  `;
+}
+
+function openProductPayment() {
+  const mode = document.getElementById("paymentMode").value;
+  const bill = getTotals();
+  const helpEl = document.getElementById("productPaymentHelp");
+  const txnInput = document.getElementById("paymentId");
+  const confirmBtn = document.getElementById("confirmOrderBtn");
+
+  if (!mode || !cart.size) {
+    txnInput.value = "";
+    txnInput.disabled = true;
+    txnInput.classList.add("step-locked");
+    confirmBtn.disabled = true;
+    if (helpEl) helpEl.style.display = "none";
+    validateOrderForm();
+    return;
+  }
+
+  // UTR box ko turant unlock karein
+  txnInput.disabled = false;
+  txnInput.classList.remove("step-locked");
+
+  // Screen par exact amount ka No-Limit QR Code dikhayein
+  if (helpEl) {
+    helpEl.style.display = "block";
+    helpEl.style.background = "transparent";
+    helpEl.style.padding = "0";
+    helpEl.innerHTML = buildNoLimitPaymentBox(mode, bill.total);
+  }
+
+  validateOrderForm();
+}
+
 function openDynamicVisitPayment(type) {
   const isStudent = type === 'student';
   const currentBatch = isStudent ? activeStudentBatch : activeFarmerBatch;
@@ -7021,31 +7018,20 @@ function openDynamicVisitPayment(type) {
     return;
   }
 
-  launchSpecificUpiApp(
-    mode,
-    amount,
-    null,
-    () => {
-      txnInput.disabled = false;
-      txnInput.classList.remove("step-locked");
-      if (helpEl) {
-        helpEl.style.display = "block";
-        helpEl.style.background = "#f0fdf4";
-        helpEl.style.color = "#166534";
-        helpEl.innerHTML = `
-          ✅ <strong>${mode}</strong> open ho raha hai (Fee: <strong>₹${amount}</strong>).<br>
-          <span style="font-size:12px; color:#334155;">
-            Agar app mein limit error aaye, toh direct is UPI ID par pay karein: 
-            <code style="background:#fff; padding:2px 6px; border:1px solid #cbd5e1; border-radius:4px;">${farmUpiId}</code>
-            <button type="button" style="padding:2px 8px; min-height:auto; font-size:11px; margin-left:4px;" onclick="copyToClipboard('${farmUpiId}')">📋 Copy</button>
-          </span>
-        `;
-      }
-      if (isStudent) validateStudentForm(); else validateFarmerForm();
-    }
-  );
-}
+  // UTR box ko turant unlock karein
+  txnInput.disabled = false;
+  txnInput.classList.remove("step-locked");
 
+  // Screen par exact fee ka No-Limit QR Code dikhayein
+  if (helpEl) {
+    helpEl.style.display = "block";
+    helpEl.style.background = "transparent";
+    helpEl.style.padding = "0";
+    helpEl.innerHTML = buildNoLimitPaymentBox(mode, amount);
+  }
+
+  if (isStudent) validateStudentForm(); else validateFarmerForm();
+}
 // 7. Booking submissions me cloud fee map karein
 // submitStudentVisit me:
 // fee: activeStudentBatch ? activeStudentBatch.fee : 100

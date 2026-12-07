@@ -72,10 +72,10 @@ function getOrderProductImage(orderProductsText) {
   if (text.includes("khakhra")) return "mushroom/methikhakhra2.png"; 
   if (text.includes("papad")) return "mushroom/adadpapad2.png"; 
   if (text.includes("pink") && text.includes("dry")) return "mushroom/pink dry.png";
-if (text.includes("pink")) return "mushroom/pink fresh.png";  
+  if (text.includes("pink")) return "mushroom/pink fresh.png";  
   if (text.includes("dry") || text.includes("dried")) return "mushroom/oyst dry.webp";
   if (text.includes("powder")) return "mushroom/oyster powder.png";
-  if (text.includes("green") || text.includes("fresh")) return "mushroom/Screenshot 2025-10-24 154001.png";
+  if (text.includes("blue") || text.includes("green") || text.includes("fresh")) return "mushroom/Screenshot 2025-10-24 154001.png";
   return "mushroom/g mushroom.png";
 }
 
@@ -2031,9 +2031,9 @@ async function saveDailyDryStockEntry(e) {
   e.preventDefault();
   const rawDate = document.getElementById("dryLogDate").value;
   const qty = parseFloat(document.getElementById("dryLogQty").value);
-  const notes = document.getElementById("dryLogNotes").value.trim();
-  const variety = document.getElementById("dryLogVariety")?.value || "Dry";
-  const rawNotes = document.getElementById("dryLogNotes").value.trim();
+ const variety = document.getElementById("dryLogVariety")?.value || "Dry";
+const rawNotes = document.getElementById("dryLogNotes").value.trim();
+const notes = variety === "Pink Dry" ? `[Pink Dry] ${rawNotes}` : rawNotes;
   
 
   if (isNaN(qty) || qty <= 0) {
@@ -5709,36 +5709,16 @@ async function handleVerifyOtpAndChangePassword(e) {
   alert("✅ Password successfully reset & updated in Supabase cloud!");
 }
 
-// --- Admin Manager Sub-Tabs Switcher ---
-function switchAdminSubTab(subTabId, btnId) {
-  document.querySelectorAll('.admin-sub-section').forEach(sec => sec.style.display = 'none');
-  const targetSec = document.getElementById(subTabId);
-  if (targetSec) targetSec.style.display = 'block';
-
-  ['btnAdminTab1', 'btnAdminTab2', 'btnAdminTab3', 'btnAdminTab4'].forEach(id => {
-    const b = document.getElementById(id);
-    if (b) b.style.background = 'var(--muted)';
-  });
-  
-  const activeBtn = document.getElementById(btnId);
-  if (activeBtn) activeBtn.style.background = 'var(--accent)';
-
-  if (subTabId === 'adminSubTabAccount') {
-    renderAdminAccountTable();
-  } else if (subTabId === 'adminSubTabBuyer') {
-    renderAdminBuyerTable();
-  }
-}
-
+// =========================================================
+// ADMIN MANAGER: WHATSAPP RIGHT TICK (✅), AUTO-DELETE & TAB 5
+// =========================================================
 let adminFarmerBookingsRegistry = getCleanData('pgf_admin_farmer_bookings');
 let adminFarmConnectorsRegistry = getCleanData('pgf_admin_farm_connectors');
 let adminBuyersRegistry = getCleanData('pgf_admin_buyers');
 
-// Cloud Fetch for Manager Data
 async function fetchAdminManagerDataFromCloud() {
   if (!_supabase) return;
 
-  // 1) Fetch Farmer Bookings
   const { data: cloudFarmers } = await _supabase.from('pgf_admin_farmer_bookings').select('*');
   if (cloudFarmers) {
     adminFarmerBookingsRegistry = cloudFarmers.map(f => ({
@@ -5746,9 +5726,7 @@ async function fetchAdminManagerDataFromCloud() {
     }));
     localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
   }
-  renderAdminFarmerBookingTable();
 
-  // 2) Fetch Farm Connectors
   const { data: cloudConnectors } = await _supabase.from('pgf_admin_farm_connectors').select('*');
   if (cloudConnectors) {
     adminFarmConnectorsRegistry = cloudConnectors.map(c => ({
@@ -5756,9 +5734,7 @@ async function fetchAdminManagerDataFromCloud() {
     }));
     localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
   }
-  renderAdminConnectorTable();
 
-  // 4) Fetch Buyers
   const { data: cloudBuyers } = await _supabase.from('pgf_admin_buyers').select('*');
   if (cloudBuyers) {
     adminBuyersRegistry = cloudBuyers.map(b => ({
@@ -5766,13 +5742,14 @@ async function fetchAdminManagerDataFromCloud() {
     }));
     localStorage.setItem('pgf_admin_buyers', JSON.stringify(adminBuyersRegistry));
   }
-  renderAdminBuyerTable();
-}
-// =========================================================
-// DUPLICATE PHONE NUMBER CHECK & LIVE VALIDATION
-// =========================================================
 
-// 1) Farmer Booking - Duplicate Check & Save
+  await runAutoCleanupAfterTraining();
+  renderAdminFarmerBookingTable();
+  renderAdminConnectorTable();
+  renderAdminBuyerTable();
+  renderAdminRegBookingTable();
+}
+
 function checkDuplicateFarmerPhone(phoneInput) {
   const clean = phoneInput.value.replace(/[^0-9]/g, '');
   if (clean.length === 10) {
@@ -5784,6 +5761,7 @@ function checkDuplicateFarmerPhone(phoneInput) {
     }
   }
 }
+
 async function saveFarmerBookingAdmin(e) {
   e.preventDefault();
   const name = document.getElementById("adminFarmerName").value.trim();
@@ -5791,53 +5769,62 @@ async function saveFarmerBookingAdmin(e) {
   const address = document.getElementById("adminFarmerAddress").value.trim();
   const notes = document.getElementById("adminFarmerNotes") ? document.getElementById("adminFarmerNotes").value.trim() : "";
 
-  if (phone.length !== 10) {
-    alert("⚠️ Kripya valid 10-digit mobile number dalein!");
-    return;
+  if (phone.length !== 10) return alert("⚠️ Kripya valid 10-digit mobile number dalein!");
+  if (adminFarmerBookingsRegistry.some(f => f.phone && f.phone.replace(/[^0-9]/g, '').slice(-10) === phone)) {
+    return alert("⚠️ Yeh Phone Number pehle se Farmer Booking me registered hai!");
   }
 
-  const isDuplicate = adminFarmerBookingsRegistry.some(f => f.phone && f.phone.replace(/[^0-9]/g, '').slice(-10) === phone);
-  if (isDuplicate) {
-    alert("⚠️ Yeh Phone Number pehle se Farmer Booking me registered hai! Duplicate number nahi dal sakte.");
-    return;
-  }
-
-  const payload = {
-    id: "FB-" + Date.now().toString().slice(-4),
-    name: name,
-    phone: phone,
-    address: address,
-    notes: notes,
-    date_logged: new Date().toLocaleDateString('en-IN')
-  };
-
+  const payload = { id: "FB-" + Date.now().toString().slice(-4), name, phone, address, notes, date_logged: new Date().toLocaleDateString('en-IN') };
   showPgfLoader("Saving Farmer Booking to Supabase...");
   const { error } = await _supabase.from('pgf_admin_farmer_bookings').insert([payload]);
   hidePgfLoader();
-
-  if (error) {
-    alert("❌ Supabase Error: " + error.message);
-    return;
-  }
+  if (error) return alert("❌ Supabase Error: " + error.message);
 
   adminFarmerBookingsRegistry.unshift(payload);
   localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
-
   e.target.reset();
   renderAdminFarmerBookingTable();
-  alert("✅ Farmer Booking & Note saved successfully to Supabase!");
+  alert("✅ Farmer Booking saved successfully!");
 }
 
-// 2) Farm Connector - Duplicate Check & Save
+async function editAdminFarmerBooking(idx) {
+  const item = adminFarmerBookingsRegistry[idx];
+  if (!item) return;
+  const newName = prompt("1. Farmer Name:", item.name); if (newName === null) return;
+  const newPhone = prompt("2. 10-Digit Mobile:", item.phone); if (newPhone === null) return;
+  const cleanPhone = newPhone.replace(/[^0-9]/g, '').slice(-10);
+  if (cleanPhone.length !== 10) return alert("⚠️ Mobile number 10 digits ka hona chahiye!");
+  const newAddress = prompt("3. Address:", item.address || ""); if (newAddress === null) return;
+  const newNotes = prompt("4. Note:", item.notes || ""); if (newNotes === null) return;
+
+  showPgfLoader("Updating Farmer Booking...");
+  const { error } = await _supabase.from('pgf_admin_farmer_bookings').update({ name: newName.trim(), phone: cleanPhone, address: newAddress.trim(), notes: newNotes.trim() }).eq('id', item.id);
+  hidePgfLoader();
+  if (error) return alert("❌ Error: " + error.message);
+
+  Object.assign(item, { name: newName.trim(), phone: cleanPhone, address: newAddress.trim(), notes: newNotes.trim() });
+  localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
+  renderAdminFarmerBookingTable();
+  alert("✅ Farmer Booking updated!");
+}
+
+async function deleteAdminFarmerBooking(idx) {
+  const item = adminFarmerBookingsRegistry[idx];
+  if (!item || !confirm(`Kya aap "${item.name}" ki booking delete karna chahte hain?`)) return;
+  showPgfLoader("Deleting...");
+  await _supabase.from('pgf_admin_farmer_bookings').delete().eq('id', item.id);
+  hidePgfLoader();
+  adminFarmerBookingsRegistry.splice(idx, 1);
+  localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
+  renderAdminFarmerBookingTable();
+}
+
 function checkDuplicateConnectorPhone(phoneInput) {
   const clean = phoneInput.value.replace(/[^0-9]/g, '');
-  if (clean.length === 10) {
-    const exists = adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === clean);
-    if (exists) {
-      alert("⚠️ Yeh Phone Number pehle se Farm Connector me registered hai! Duplicate number allow nahi hai.");
-      phoneInput.value = "";
-      phoneInput.focus();
-    }
+  if (clean.length === 10 && adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === clean)) {
+    alert("⚠️ Yeh Phone Number pehle se Farm Connector me registered hai!");
+    phoneInput.value = "";
+    phoneInput.focus();
   }
 }
 
@@ -5847,49 +5834,61 @@ async function saveFarmConnectorAdmin(e) {
   const phone = document.getElementById("adminConnectorPhone").value.trim().replace(/[^0-9]/g, '');
   const address = document.getElementById("adminConnectorAddress").value.trim();
 
-  if (phone.length !== 10) {
-    alert("⚠️ Kripya valid 10-digit mobile number dalein!");
-    return;
+  if (phone.length !== 10) return alert("⚠️ Kripya valid 10-digit mobile number dalein!");
+  if (adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === phone)) {
+    return alert("⚠️ Yeh Phone Number pehle se registered hai!");
   }
 
-  const isDuplicate = adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === phone);
-  if (isDuplicate) {
-    alert("⚠️ Yeh Phone Number pehle se Farm Connector me registered hai! Duplicate number nahi dal sakte.");
-    return;
-  }
-
-  const payload = {
-    id: "FC-" + Date.now().toString().slice(-4),
-    name: name,
-    phone: phone,
-    address: address,
-    date_logged: new Date().toLocaleDateString('en-IN')
-  };
-
+  const payload = { id: "FC-" + Date.now().toString().slice(-4), name, phone, address, date_logged: new Date().toLocaleDateString('en-IN') };
+  showPgfLoader("Saving Farm Connector...");
   const { error } = await _supabase.from('pgf_admin_farm_connectors').insert([payload]);
-  if (error) {
-    alert("❌ Supabase Error: " + error.message);
-    return;
-  }
+  hidePgfLoader();
+  if (error) return alert("❌ Supabase Error: " + error.message);
 
   adminFarmConnectorsRegistry.unshift(payload);
   localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
-
   e.target.reset();
   renderAdminConnectorTable();
-  alert("✅ Farm Connector saved successfully!");
+  alert("✅ Farm Connector saved!");
 }
 
-// 3) Buyer - Duplicate Check & Save
+async function editAdminConnector(idx) {
+  const item = adminFarmConnectorsRegistry[idx];
+  if (!item) return;
+  const newName = prompt("1. Connector Name:", item.name); if (newName === null) return;
+  const newPhone = prompt("2. 10-Digit Mobile:", item.phone); if (newPhone === null) return;
+  const cleanPhone = newPhone.replace(/[^0-9]/g, '').slice(-10);
+  if (cleanPhone.length !== 10) return alert("⚠️ Mobile number 10 digits ka hona chahiye!");
+  const newAddress = prompt("3. Address:", item.address || ""); if (newAddress === null) return;
+
+  showPgfLoader("Updating Connector...");
+  const { error } = await _supabase.from('pgf_admin_farm_connectors').update({ name: newName.trim(), phone: cleanPhone, address: newAddress.trim() }).eq('id', item.id);
+  hidePgfLoader();
+  if (error) return alert("❌ Error: " + error.message);
+
+  Object.assign(item, { name: newName.trim(), phone: cleanPhone, address: newAddress.trim() });
+  localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
+  renderAdminConnectorTable();
+  alert("✅ Farm Connector updated!");
+}
+
+async function deleteAdminConnector(idx) {
+  const item = adminFarmConnectorsRegistry[idx];
+  if (!item || !confirm(`Kya aap "${item.name}" ko delete karna chahte hain?`)) return;
+  showPgfLoader("Deleting...");
+  await _supabase.from('pgf_admin_farm_connectors').delete().eq('id', item.id);
+  hidePgfLoader();
+  adminFarmConnectorsRegistry.splice(idx, 1);
+  localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
+  renderAdminConnectorTable();
+}
+
 function checkDuplicateBuyerPhone(phoneInput) {
   const clean = phoneInput.value.replace(/[^0-9]/g, '');
-  if (clean.length === 10) {
-    const exists = adminBuyersRegistry.some(b => b.phone && b.phone.replace(/[^0-9]/g, '').slice(-10) === clean);
-    if (exists) {
-      alert("⚠️ Yeh Phone Number pehle se Buyer list me registered hai! Duplicate number allow nahi hai.");
-      phoneInput.value = "";
-      phoneInput.focus();
-    }
+  if (clean.length === 10 && adminBuyersRegistry.some(b => b.phone && b.phone.replace(/[^0-9]/g, '').slice(-10) === clean)) {
+    alert("⚠️ Yeh Phone Number pehle se Buyer list me registered hai!");
+    phoneInput.value = "";
+    phoneInput.focus();
   }
 }
 
@@ -5901,322 +5900,32 @@ async function saveBuyerAdmin(e) {
   const address = document.getElementById("adminBuyerAddress").value.trim();
   const notes = document.getElementById("adminBuyerNotes") ? document.getElementById("adminBuyerNotes").value.trim() : "";
 
-  if (phone.length !== 10) {
-    alert("⚠️ Kripya valid 10-digit mobile number dalein!");
-    return;
+  if (phone.length !== 10) return alert("⚠️ Kripya valid 10-digit mobile number dalein!");
+  if (adminBuyersRegistry.some(b => b.phone && b.phone.replace(/[^0-9]/g, '').slice(-10) === phone)) {
+    return alert("⚠️ Yeh Phone Number pehle se Buyer database me registered hai!");
   }
 
-  const isDuplicate = adminBuyersRegistry.some(b => b.phone && b.phone.replace(/[^0-9]/g, '').slice(-10) === phone);
-  if (isDuplicate) {
-    alert("⚠️ Yeh Phone Number pehle se Buyer database me registered hai! Duplicate number nahi dal sakte.");
-    return;
-  }
-
-  const payload = {
-    id: "BUY-" + Date.now().toString().slice(-4),
-    name: name,
-    company: company,
-    phone: phone,
-    address: address,
-    notes: notes,
-    date_logged: new Date().toLocaleDateString('en-IN')
-  };
-
+  const payload = { id: "BUY-" + Date.now().toString().slice(-4), name, company, phone, address, notes, date_logged: new Date().toLocaleDateString('en-IN') };
   showPgfLoader("Saving Buyer to Supabase...");
   const { error } = await _supabase.from('pgf_admin_buyers').insert([payload]);
   hidePgfLoader();
-
-  if (error) {
-    alert("❌ Supabase Error: " + error.message);
-    return;
-  }
+  if (error) return alert("❌ Supabase Error: " + error.message);
 
   adminBuyersRegistry.unshift(payload);
   localStorage.setItem('pgf_admin_buyers', JSON.stringify(adminBuyersRegistry));
-
   e.target.reset();
   renderAdminBuyerTable();
-  alert("✅ Buyer, Company & Note saved successfully to Supabase!");
+  alert("✅ Buyer saved successfully!");
 }
 
-function renderAdminFarmerBookingTable() {
-  const tbody = document.getElementById("adminFarmerBookingTableBody");
-  const countBadge = document.getElementById("totalFarmerCountBadge");
-  if (countBadge) countBadge.textContent = `Total Farmers: ${adminFarmerBookingsRegistry.length}`;
-  if (!tbody) return;
-
-  if (!adminFarmerBookingsRegistry.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:15px;">No farmer bookings added yet.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = adminFarmerBookingsRegistry.map((item, idx) => `
-    <tr>
-      <td><strong>${item.name}</strong></td>
-      <td>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
-          <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);" onclick="sendSingleWhatsApp('${item.phone}', 'farmerCommonMsg')">💬 WhatsApp</button>
-        </div>
-      </td>
-      <td><small>${item.address || 'N/A'}</small></td>
-      <td><small style="color:#0f172a; font-weight:600;">${item.notes || '-'}</small></td>
-      <td>
-        <div style="display:flex; gap:4px;">
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminFarmerBooking(${idx})">✏️ Edit</button>
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminFarmerBooking(${idx})">🗑️ Delete</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
-}
-
-async function deleteAdminFarmerBooking(idx) {
-  const item = adminFarmerBookingsRegistry[idx];
-  if (!item) return;
-  if (confirm(`Kya aap "${item.name}" ki booking delete karna chahte hain?`)) {
-    showPgfLoader("Deleting from Supabase...");
-    await _supabase.from('pgf_admin_farmer_bookings').delete().eq('id', item.id);
-    hidePgfLoader();
-    adminFarmerBookingsRegistry.splice(idx, 1);
-    localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
-    renderAdminFarmerBookingTable();
-    alert("✅ Farmer booking deleted successfully!");
-  }
-}
-
-// =========================================================
-// 2) FARM CONNECTOR: DUPLICATE CHECK, SAVE, EDIT & DELETE
-// =========================================================
-function checkDuplicateConnectorPhone(phoneInput) {
-  const clean = phoneInput.value.replace(/[^0-9]/g, '');
-  if (clean.length === 10) {
-    const exists = adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === clean);
-    if (exists) {
-      alert("⚠️ Yeh Phone Number pehle se Farm Connector me registered hai! Duplicate number allow nahi hai.");
-      phoneInput.value = "";
-      phoneInput.focus();
-    }
-  }
-}
-
-async function saveFarmConnectorAdmin(e) {
-  e.preventDefault();
-  const name = document.getElementById("adminConnectorName").value.trim();
-  const phone = document.getElementById("adminConnectorPhone").value.trim().replace(/[^0-9]/g, '');
-  const address = document.getElementById("adminConnectorAddress").value.trim();
-
-  if (phone.length !== 10) {
-    alert("⚠️ Kripya valid 10-digit mobile number dalein!");
-    return;
-  }
-
-  const isDuplicate = adminFarmConnectorsRegistry.some(c => c.phone && c.phone.replace(/[^0-9]/g, '').slice(-10) === phone);
-  if (isDuplicate) {
-    alert("⚠️ Yeh Phone Number pehle se Farm Connector me registered hai! Duplicate number nahi dal sakte.");
-    return;
-  }
-
-  const payload = {
-    id: "FC-" + Date.now().toString().slice(-4),
-    name: name,
-    phone: phone,
-    address: address,
-    date_logged: new Date().toLocaleDateString('en-IN')
-  };
-
-  showPgfLoader("Saving Farm Connector to Supabase...");
-  const { error } = await _supabase.from('pgf_admin_farm_connectors').insert([payload]);
-  hidePgfLoader();
-
-  if (error) {
-    alert("❌ Supabase Error: " + error.message);
-    return;
-  }
-
-  adminFarmConnectorsRegistry.unshift(payload);
-  localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
-
-  e.target.reset();
-  renderAdminConnectorTable();
-  alert("✅ Farm Connector saved successfully!");
-}
-
-function renderAdminConnectorTable() {
-  const tbody = document.getElementById("adminConnectorTableBody");
-  const countBadge = document.getElementById("totalConnectorCountBadge");
-  if (countBadge) countBadge.textContent = `Total Connectors: ${adminFarmConnectorsRegistry.length}`;
-  if (!tbody) return;
-
-  if (!adminFarmConnectorsRegistry.length) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:15px;">No farm connectors added yet.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = adminFarmConnectorsRegistry.map((item, idx) => `
-    <tr>
-      <td><strong>${item.name}</strong></td>
-      <td>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
-          <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);" onclick="sendSingleWhatsApp('${item.phone}', 'connectorCommonMsg')">💬 WhatsApp</button>
-        </div>
-      </td>
-      <td><small>${item.address || 'N/A'}</small></td>
-      <td>
-        <div style="display:flex; gap:4px;">
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminConnector(${idx})">✏️ Edit</button>
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminConnector(${idx})">🗑️ Delete</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
-}
-
-async function editAdminFarmerBooking(idx) {
-  const item = adminFarmerBookingsRegistry[idx];
-  if (!item) return;
-
-  const newName = prompt("1. Farmer Name edit karein:", item.name);
-  if (newName === null) return;
-
-  const newPhone = prompt("2. 10-Digit Mobile Number:", item.phone);
-  if (newPhone === null) return;
-  const cleanPhone = newPhone.replace(/[^0-9]/g, '').slice(-10);
-  if (cleanPhone.length !== 10) {
-    alert("⚠️ Mobile number 10 digits ka hona chahiye!");
-    return;
-  }
-
-  const newAddress = prompt("3. Address edit karein:", item.address || "");
-  if (newAddress === null) return;
-
-  const newNotes = prompt("4. Note edit karein:", item.notes || "");
-  if (newNotes === null) return;
-
-  showPgfLoader("Updating Farmer Booking in Supabase...");
-  const { error } = await _supabase
-    .from('pgf_admin_farmer_bookings')
-    .update({
-      name: newName.trim(),
-      phone: cleanPhone,
-      address: newAddress.trim(),
-      notes: newNotes.trim()
-    })
-    .eq('id', item.id);
-  hidePgfLoader();
-
-  if (error) {
-    alert("❌ Error: " + error.message);
-    return;
-  }
-
-  item.name = newName.trim();
-  item.phone = cleanPhone;
-  item.address = newAddress.trim();
-  item.notes = newNotes.trim();
-
-  localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
-  renderAdminFarmerBookingTable();
-  alert("✅ Farmer Booking updated successfully!");
-}
-
-async function editAdminConnector(idx) {
-  const item = adminFarmConnectorsRegistry[idx];
-  if (!item) return;
-
-  const newName = prompt("1. Connector Name edit karein:", item.name);
-  if (newName === null) return;
-
-  const newPhone = prompt("2. 10-Digit Mobile Number:", item.phone);
-  if (newPhone === null) return;
-  const cleanPhone = newPhone.replace(/[^0-9]/g, '').slice(-10);
-  if (cleanPhone.length !== 10) {
-    alert("⚠️ Mobile number 10 digits ka hona chahiye!");
-    return;
-  }
-
-  const newAddress = prompt("3. Address edit karein:", item.address || "");
-  if (newAddress === null) return;
-
-  showPgfLoader("Updating Connector in Supabase...");
-  const { error } = await _supabase
-    .from('pgf_admin_farm_connectors')
-    .update({
-      name: newName.trim(),
-      phone: cleanPhone,
-      address: newAddress.trim()
-    })
-    .eq('id', item.id);
-  hidePgfLoader();
-
-  if (error) {
-    alert("❌ Error: " + error.message);
-    return;
-  }
-
-  item.name = newName.trim();
-  item.phone = cleanPhone;
-  item.address = newAddress.trim();
-
-  localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
-  renderAdminConnectorTable();
-  alert("✅ Farm Connector updated successfully!");
-}
-
-async function deleteAdminConnector(idx) {
-  const item = adminFarmConnectorsRegistry[idx];
-  if (!item) return;
-  if (confirm(`Kya aap "${item.name}" ko delete karna chahte hain?`)) {
-    showPgfLoader("Deleting from Supabase...");
-    await _supabase.from('pgf_admin_farm_connectors').delete().eq('id', item.id);
-    hidePgfLoader();
-    adminFarmConnectorsRegistry.splice(idx, 1);
-    localStorage.setItem('pgf_admin_farm_connectors', JSON.stringify(adminFarmConnectorsRegistry));
-    renderAdminConnectorTable();
-    alert("✅ Farm Connector deleted successfully!");
-  }
-}
-
-// 3) Render Automatic Account Table with WhatsApp Button
-function renderAdminAccountTable() {
-  const tbody = document.getElementById("adminAccountTableBody");
-  const countBadge = document.getElementById("totalAccountCountBadge");
-  if (countBadge) countBadge.textContent = `Total Accounts: ${usersDatabase.length}`;
-  if (!tbody) return;
-
-  if (!usersDatabase.length) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:15px;">No registered user accounts found.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = usersDatabase.map((user, idx) => `
-    <tr>
-      <td><strong>${user.name}</strong></td>
-      <td>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <a href="tel:${user.phone || ''}" class="call-link" style="font-weight:bold;">📞 ${user.phone || 'No Phone'}</a>
-          ${user.phone ? `<button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);" onclick="sendSingleWhatsApp('${user.phone}', 'accountCommonMsg')">💬 WhatsApp</button>` : ''}
-        </div>
-      </td>
-      <td><code>${user.email}</code></td>
-      <td><small>${user.registeredOn || 'N/A'}</small></td>
-    </tr>
-  `).join("");
-}
-
-// Search Filter Function
 function filterAdminManagerTable(inputId, tbodyId, badgeId) {
   const query = (document.getElementById(inputId)?.value || "").toLowerCase().trim();
   const rows = document.querySelectorAll(`#${tbodyId} tr`);
   let visibleCount = 0;
 
   rows.forEach(row => {
-    // Empty placeholder rows ko count na karein
     if (row.cells.length === 1 && row.cells[0].getAttribute("colspan")) return;
-    
-    const text = row.textContent.toLowerCase();
-    const isVisible = text.includes(query);
+    const isVisible = row.textContent.toLowerCase().includes(query);
     row.style.display = isVisible ? "" : "none";
     if (isVisible) visibleCount++;
   });
@@ -6225,13 +5934,124 @@ function filterAdminManagerTable(inputId, tbodyId, badgeId) {
   if (badge) {
     const label = badgeId.includes("Farmer") ? "Farmers" :
                   badgeId.includes("Connector") ? "Connectors" :
-                  badgeId.includes("Account") ? "Accounts" : "Buyers";
+                  badgeId.includes("Account") ? "Accounts" :
+                  badgeId.includes("RegBooking") ? "Registrations" : "Buyers";
     badge.textContent = `Total ${label}: ${visibleCount}`;
   }
 }
 
-// Direct WhatsApp Sender using Common Box text only
-// Direct WhatsApp Sender using Common Box text only (with Logged-in Admin Identity)
+let msgSentPhonesRegistry = JSON.parse(localStorage.getItem('pgf_msg_sent_phones') || '[]');
+
+function markPhoneAsMessaged(phone) {
+  const clean10 = String(phone || "").replace(/[^0-9]/g, '').slice(-10);
+  if (clean10.length === 10 && !msgSentPhonesRegistry.includes(clean10)) {
+    msgSentPhonesRegistry.push(clean10);
+    localStorage.setItem('pgf_msg_sent_phones', JSON.stringify(msgSentPhonesRegistry));
+  }
+}
+
+function isPhoneMessaged(phone) {
+  const clean10 = String(phone || "").replace(/[^0-9]/g, '').slice(-10);
+  return clean10.length === 10 && msgSentPhonesRegistry.includes(clean10);
+}
+
+// Helper: Check if today is strictly AFTER (next day or later) the training date
+function isNextDayAfterTraining(trainingDateStr) {
+  if (!trainingDateStr) return false;
+  const clean = String(trainingDateStr).split(" ")[0].trim();
+  let tMs = 0;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    const [y, m, d] = clean.split("-").map(Number);
+    tMs = new Date(y, m - 1, d).getTime();
+  } else if (clean.includes("/")) {
+    const parts = clean.split("/").map(Number);
+    if (parts.length >= 3) {
+      let [d, m, y] = parts;
+      if (y < 100) y += 2000;
+      tMs = new Date(y, m - 1, d).getTime();
+    }
+  }
+
+  if (!tMs || isNaN(tMs)) return false;
+
+  const now = new Date();
+  const todayMidnightMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  // Training date ke agle din (todayMidnight > trainingMidnight) true return karega
+  return todayMidnightMs > tMs;
+}
+
+// Auto-Cleanup: Training date ke dusre din registered farmers ko Farmer Booking se delete karna
+async function runAutoCleanupAfterTraining() {
+  if (!Array.isArray(bookingsRegistry) || !bookingsRegistry.length) return;
+
+  // 1. Farmer Booking list me se un farmers ko hatayein jinhone registration kiya tha aur training date ka agla din aa gaya hai
+  if (Array.isArray(adminFarmerBookingsRegistry) && adminFarmerBookingsRegistry.length) {
+    const toDeleteIds = [];
+
+    adminFarmerBookingsRegistry = adminFarmerBookingsRegistry.filter(farmer => {
+      const fPhone = String(farmer.phone || "").replace(/[^0-9]/g, '').slice(-10);
+      if (!fPhone) return true;
+
+      // Check karein kya is farmer ne website par registration kiya hai
+      const matchedBooking = bookingsRegistry.find(b => {
+        const bPhone = String(b.phone || "").replace(/[^0-9]/g, '').slice(-10);
+        return bPhone === fPhone && !(b.status || "").startsWith("Rejected");
+      });
+
+      if (matchedBooking) {
+        const trDate = matchedBooking.type === "Student" ? matchedBooking.end : matchedBooking.date;
+        if (isNextDayAfterTraining(trDate)) {
+          toDeleteIds.push(farmer.id);
+          return false; // List se remove karein
+        }
+      }
+      return true;
+    });
+
+    if (toDeleteIds.length > 0) {
+      localStorage.setItem('pgf_admin_farmer_bookings', JSON.stringify(adminFarmerBookingsRegistry));
+      for (const delId of toDeleteIds) {
+        try {
+          await _supabase.from('pgf_admin_farmer_bookings').delete().eq('id', delId);
+        } catch (err) {
+          console.warn("Auto-delete Supabase sync error:", err);
+        }
+      }
+    }
+  }
+}
+
+// Updated Sub-Tabs Switcher (1 to 5)
+function switchAdminSubTab(subTabId, btnId) {
+  document.querySelectorAll('.admin-sub-section').forEach(sec => sec.style.display = 'none');
+  const targetSec = document.getElementById(subTabId);
+  if (targetSec) targetSec.style.display = 'block';
+
+  ['btnAdminTab1', 'btnAdminTab2', 'btnAdminTab3', 'btnAdminTab4', 'btnAdminTab5'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.style.background = 'var(--muted)';
+  });
+
+  const activeBtn = document.getElementById(btnId);
+  if (activeBtn) activeBtn.style.background = 'var(--accent)';
+
+  runAutoCleanupAfterTraining();
+
+  if (subTabId === 'adminSubTabFarmerBooking') {
+    renderAdminFarmerBookingTable();
+  } else if (subTabId === 'adminSubTabConnector') {
+    renderAdminConnectorTable();
+  } else if (subTabId === 'adminSubTabAccount') {
+    renderAdminAccountTable();
+  } else if (subTabId === 'adminSubTabBuyer') {
+    renderAdminBuyerTable();
+  } else if (subTabId === 'adminSubTabRegBooking') {
+    renderAdminRegBookingTable();
+  }
+}
+
+// Updated WhatsApp Sender: Message bhejte hi ✅ Right Tick save aur render karega
 function sendSingleWhatsApp(phone, msgId) {
   if (!phone) {
     alert("⚠️ Valid phone number not available!");
@@ -6243,48 +6063,133 @@ function sendSingleWhatsApp(phone, msgId) {
 
   const baseText = document.getElementById(msgId)?.value.trim() || "Hello from Pure Grow Farm!";
   const activeAdminName = currentUser && currentUser.isAdmin ? currentUser.name : "Pure Grow Farm Admin";
-
   const messageText = `${baseText}\n\n---\n*Sent by:* ${activeAdminName}\n*Pure Grow Farm*`;
+
+  // Mark as sent (✅) and refresh tables
+  markPhoneAsMessaged(phone);
+  renderAdminFarmerBookingTable();
+  renderAdminConnectorTable();
+  renderAdminAccountTable();
+  renderAdminBuyerTable();
+  renderAdminRegBookingTable();
 
   window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`, '_blank');
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-  fetchAdminManagerDataFromCloud();
-});
+// 1) Farmer Booking Table Render (with ✅ Tick in Action)
+function renderAdminFarmerBookingTable() {
+  const tbody = document.getElementById("adminFarmerBookingTableBody");
+  const countBadge = document.getElementById("totalFarmerCountBadge");
+  if (countBadge) countBadge.textContent = `Total Farmers: ${adminFarmerBookingsRegistry.length}`;
+  if (!tbody) return;
 
-// Save Buyer to Supabase
-async function saveBuyerAdmin(e) {
-  e.preventDefault();
-  const name = document.getElementById("adminBuyerName").value.trim();
-  const company = document.getElementById("adminBuyerCompany").value.trim();
-  const phone = document.getElementById("adminBuyerPhone").value.trim();
-  const address = document.getElementById("adminBuyerAddress").value.trim();
-
-  const payload = {
-    id: "BUY-" + Date.now().toString().slice(-4),
-    name: name,
-    company: company,
-    phone: phone,
-    address: address,
-    date_logged: new Date().toLocaleDateString('en-IN')
-  };
-
-  const { error } = await _supabase.from('pgf_admin_buyers').insert([payload]);
-  if (error) {
-    alert("❌ Supabase Error: " + error.message);
+  if (!adminFarmerBookingsRegistry.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:15px;">No farmer bookings added yet.</td></tr>`;
     return;
   }
 
-  adminBuyersRegistry.unshift(payload);
-  localStorage.setItem('pgf_admin_buyers', JSON.stringify(adminBuyersRegistry));
+  tbody.innerHTML = adminFarmerBookingsRegistry.map((item, idx) => {
+    const sentTick = isPhoneMessaged(item.phone)
+      ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:3px 7px; border-radius:6px; font-size:11px; font-weight:800;">✅ Sent</span>`
+      : '';
 
-  e.target.reset();
-  renderAdminBuyerTable();
-  alert("✅ Buyer & Company saved successfully to Supabase!");
+    return `
+      <tr>
+        <td><strong>${item.name}</strong></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
+            <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold;" onclick="sendSingleWhatsApp('${item.phone}', 'farmerCommonMsg')">💬 WhatsApp</button>
+          </div>
+        </td>
+        <td><small>${item.address || 'N/A'}</small></td>
+        <td><small style="color:#0f172a; font-weight:600;">${item.notes || '-'}</small></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            ${sentTick}
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminFarmerBooking(${idx})">✏️ Edit</button>
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminFarmerBooking(${idx})">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
-// Render Buyer Table for Admin View
+// 2) Farm Connector Table Render (with ✅ Tick in Action)
+function renderAdminConnectorTable() {
+  const tbody = document.getElementById("adminConnectorTableBody");
+  const countBadge = document.getElementById("totalConnectorCountBadge");
+  if (countBadge) countBadge.textContent = `Total Connectors: ${adminFarmConnectorsRegistry.length}`;
+  if (!tbody) return;
+
+  if (!adminFarmConnectorsRegistry.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:15px;">No farm connectors added yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = adminFarmConnectorsRegistry.map((item, idx) => {
+    const sentTick = isPhoneMessaged(item.phone)
+      ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:3px 7px; border-radius:6px; font-size:11px; font-weight:800;">✅ Sent</span>`
+      : '';
+
+    return `
+      <tr>
+        <td><strong>${item.name}</strong></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
+            <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold;" onclick="sendSingleWhatsApp('${item.phone}', 'connectorCommonMsg')">💬 WhatsApp</button>
+          </div>
+        </td>
+        <td><small>${item.address || 'N/A'}</small></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            ${sentTick}
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminConnector(${idx})">✏️ Edit</button>
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminConnector(${idx})">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// 3) Account Table Render (with ✅ Tick)
+function renderAdminAccountTable() {
+  const tbody = document.getElementById("adminAccountTableBody");
+  const countBadge = document.getElementById("totalAccountCountBadge");
+  if (countBadge) countBadge.textContent = `Total Accounts: ${usersDatabase.length}`;
+  if (!tbody) return;
+
+  if (!usersDatabase.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:15px;">No registered user accounts found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = usersDatabase.map((user) => {
+    const sentTick = isPhoneMessaged(user.phone)
+      ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:2px 6px; border-radius:6px; font-size:11px; font-weight:800;">✅</span>`
+      : '';
+
+    return `
+      <tr>
+        <td><strong>${user.name}</strong></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${user.phone || ''}" class="call-link" style="font-weight:bold;">📞 ${user.phone || 'No Phone'}</a>
+            ${user.phone ? `<button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold;" onclick="sendSingleWhatsApp('${user.phone}', 'accountCommonMsg')">💬 WhatsApp</button>` : ''}
+            ${sentTick}
+          </div>
+        </td>
+        <td><code>${user.email}</code></td>
+        <td><small>${user.registeredOn || 'N/A'}</small></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// 4) Buyer Table Render (with ✅ Tick in Action)
 function renderAdminBuyerTable() {
   const tbody = document.getElementById("adminBuyerTableBody");
   const countBadge = document.getElementById("totalBuyerCountBadge");
@@ -6296,28 +6201,88 @@ function renderAdminBuyerTable() {
     return;
   }
 
-  tbody.innerHTML = adminBuyersRegistry.map((item, idx) => `
-    <tr>
-      <td>
-        <strong>${item.name}</strong><br>
-        <span style="color:var(--accent); font-weight:bold; font-size:12px;">🏢 ${item.company || 'N/A'}</span>
-      </td>
-      <td>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
-          <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);" onclick="sendSingleWhatsApp('${item.phone}', 'buyerCommonMsg')">💬 WhatsApp</button>
-        </div>
-      </td>
-      <td><small>${item.address || 'N/A'}</small></td>
-      <td><small style="color:#0f172a; font-weight:600;">${item.notes || '-'}</small></td>
-      <td>
-        <div style="display:flex; gap:4px;">
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminBuyer(${idx})">✏️ Edit</button>
-          <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminBuyer(${idx})">🗑️ Delete</button>
-        </div>
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = adminBuyersRegistry.map((item, idx) => {
+    const sentTick = isPhoneMessaged(item.phone)
+      ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:3px 7px; border-radius:6px; font-size:11px; font-weight:800;">✅ Sent</span>`
+      : '';
+
+    return `
+      <tr>
+        <td>
+          <strong>${item.name}</strong><br>
+          <span style="color:var(--accent); font-weight:bold; font-size:12px;">🏢 ${item.company || 'N/A'}</span>
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${item.phone}" class="call-link" style="font-weight:bold;">📞 ${item.phone}</a>
+            <button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold;" onclick="sendSingleWhatsApp('${item.phone}', 'buyerCommonMsg')">💬 WhatsApp</button>
+          </div>
+        </td>
+        <td><small>${item.address || 'N/A'}</small></td>
+        <td><small style="color:#0f172a; font-weight:600;">${item.notes || '-'}</small></td>
+        <td>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            ${sentTick}
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:#0284c7;" onclick="editAdminBuyer(${idx})">✏️ Edit</button>
+            <button type="button" class="btn" style="padding:4px 8px; font-size:11px; background:var(--danger);" onclick="deleteAdminBuyer(${idx})">🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// 5) Registration Booking Table Render (Auto-shows website registrations & auto-hides next day after training)
+function renderAdminRegBookingTable() {
+  const tbody = document.getElementById("adminRegBookingTableBody");
+  const countBadge = document.getElementById("totalRegBookingCountBadge");
+
+  // Sirf active/upcoming registrations dikhayein (Training date ke agle din automatic hat jayenge)
+  const activeRegistrations = (bookingsRegistry || []).filter(b => {
+    if (!b || !b.name) return false;
+    if ((b.status || "").startsWith("Rejected")) return false;
+    const trDate = b.type === "Student" ? b.end : b.date;
+    return !isNextDayAfterTraining(trDate);
+  });
+
+  if (countBadge) countBadge.textContent = `Total Registrations: ${activeRegistrations.length}`;
+  if (!tbody) return;
+
+  if (!activeRegistrations.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:15px;">No active training registrations found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = activeRegistrations.map(b => {
+    const clean10 = String(b.phone || "").replace(/[^0-9]/g, '').slice(-10);
+    // Agar Farmer Booking ya Order me address save hai toh wahan se fetch karein
+    const matchedFarmer = adminFarmerBookingsRegistry.find(f => String(f.phone || "").replace(/[^0-9]/g, '').slice(-10) === clean10);
+    const matchedOrder = orderRegistry.find(o => o && o.email === b.email && o.address);
+    const displayAddress = matchedFarmer?.address || matchedOrder?.address || (b.type === "Student" ? `${b.college || 'Student'} (${b.course || ''})` : "Registered via Website");
+    const trainingDate = b.type === "Student" ? `${b.start || ''} to ${b.end || ''}` : (b.date || 'N/A');
+
+    const sentTick = isPhoneMessaged(b.phone)
+      ? `<span style="background:#dcfce7; color:#15803d; border:1px solid #86efac; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:800;">✅ Msg Sent</span>`
+      : `<span class="badge badge-confirmed" style="font-size:11px;">${b.status || 'Registered'}</span>`;
+
+    return `
+      <tr>
+        <td>
+          <strong>${b.name}</strong><br>
+          <span class="badge" style="background:${b.type === 'Student' ? '#e0f2fe; color:#0369a1;' : '#fef3c7; color:#92400e;'} font-size:10px;">${b.type}</span>
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="tel:${b.phone || ''}" class="call-link" style="font-weight:bold;">📞 ${b.phone || 'N/A'}</a>
+            ${b.phone ? `<button type="button" class="btn" style="padding:4px 10px; font-size:11px; min-height:auto; background:#25d366; border-radius:999px; font-weight:bold;" onclick="sendSingleWhatsApp('${b.phone}', 'regBookingCommonMsg')">💬 WhatsApp</button>` : ''}
+          </div>
+        </td>
+        <td><small>${displayAddress}</small></td>
+        <td><strong style="color:#0284c7; font-size:12px;">${trainingDate}</strong></td>
+        <td>${sentTick}</td>
+      </tr>
+    `;
+  }).join("");
 }
 
 

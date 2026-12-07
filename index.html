@@ -1270,6 +1270,7 @@
           <button type="button" class="btn" id="btnAdminTab2" onclick="switchAdminSubTab('adminSubTabConnector', 'btnAdminTab2')" style="background:var(--muted);">2) Farm Connector</button>
           <button type="button" class="btn" id="btnAdminTab3" onclick="switchAdminSubTab('adminSubTabAccount', 'btnAdminTab3')" style="background:var(--muted);">3) Account (Automatic)</button>
           <button type="button" class="btn" id="btnAdminTab4" onclick="switchAdminSubTab('adminSubTabBuyer', 'btnAdminTab4')" style="background:var(--muted);">4) Buyer</button>
+          <button type="button" class="btn" id="btnAdminTab5" onclick="switchAdminSubTab('adminSubTabRegBooking', 'btnAdminTab5')" style="background:var(--muted);">5) Registration Booking</button>
         </div>
 
         <!-- 1) Farmer Booking Sub-Section -->
@@ -1423,6 +1424,39 @@
           </div>
         </div>
       </div>
+      <!-- 5) Registration Booking Sub-Section (Automatic from Website Bookings) -->
+<div id="adminSubTabRegBooking" class="admin-sub-section" style="display:none;">
+  <h4>📋 Website Training Registration Bookings (Auto-Deletes Next Day After Training)</h4>
+  <p class="muted" style="font-size:13px;">Yahan website se training/internship register karne wale candidates ka data automatic dikhega, aur training date ke agle din automatic delete ho jayega.</p>
+
+  <!-- WhatsApp Message Sender Box -->
+  <div style="background:#fffbeb; border:1px solid #fde68a; padding:14px; border-radius:10px; margin-bottom:15px;">
+    <strong style="font-size:13px; color:#92400e; display:block; margin-bottom:6px;">💬 WhatsApp Message Sender Box</strong>
+    <textarea id="regBookingCommonMsg" placeholder="Yahan message type karein jo registered candidates ko bhejna hai..." rows="2" style="width:100%; padding:8px; border:1px solid var(--line); border-radius:6px;"></textarea>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
+    <input type="search" id="searchRegBookingInput" placeholder="🔍 Search Registered Candidate..." style="max-width:280px;" oninput="filterAdminManagerTable('searchRegBookingInput', 'adminRegBookingTableBody', 'totalRegBookingCountBadge')">
+    <span id="totalRegBookingCountBadge" style="font-size:13px; font-weight:700; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; padding:6px 14px; border-radius:999px;">
+      Total Registrations: 0
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Name & Type</th>
+          <th>Number, Call & WhatsApp</th>
+          <th>Address / College</th>
+          <th>Training Date</th>
+          <th>Action / Status</th>
+        </tr>
+      </thead>
+      <tbody id="adminRegBookingTableBody"></tbody>
+    </table>
+  </div>
+</div>
        
      <!-- ERP Segment: Dynamic Batch Scheduler & History Ledger -->
 <div id="erpBookingConfigTab" class="erp-section">

@@ -100,8 +100,8 @@ const BASE_PRODUCTS = [
   price: 200, 
   delivery: 50, 
   unit: "1kg", 
-  image: "mushroom/pink fresh.png", 
-  detail: `Fresh Pink Oyster Mushrooms are vibrant, delicious, and packed with plant-based protein, dietary fibre, and natural antioxidants. They cook quickly and offer a rich, savoury flavour ideal for stir-fries, curries, and healthy daily meals.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Antioxidants, Vitamin B-complex, Potassium, Phosphorus and Iron.`, 
+  image: "mushroom/fresh pink 1.jpg", 
+  detail: `Fresh Pink Oyster Mushrooms are known for their attractive pink colour, soft texture and delicious taste. They are a nutritious food containing protein, dietary fibre, vitamins and essential minerals. Perfect for healthy and tasty everyday meals.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Vitamin B2 & B3, Potassium, Iron, Phosphorus.`, 
   type: "pink_green", 
   stock: 100 
 },
@@ -111,8 +111,8 @@ const BASE_PRODUCTS = [
   price: 900, 
   delivery: 40, 
   unit: "1kg pack", 
-  image: "mushroom/pink dry.png", 
-  detail: `Dried Pink Oyster Mushrooms are carefully dehydrated from fresh harvests to lock in nutrition and extend shelf life. Simply soak in warm water before adding to soups, pasta, noodles, or curries.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Vitamin B-complex, Potassium, Phosphorus and Iron.`, 
+  image: "mushroom/dry pink 1.jpg", 
+  detail: `Dry Pink Oyster Mushrooms are carefully dehydrated to preserve their flavour and make them easy to store for longer periods. They have a concentrated mushroom flavour and can be used in soups, curries and various food preparations. They provide protein, fibre, vitamins and essential minerals.<br><br><strong>Key Nutrients:</strong> Protein, Dietary Fibre, Vitamin B-complex, Potassium, Phosphorus, Copper, Iron.`, 
   type: "pink_dry", 
   stock: 50 
 },

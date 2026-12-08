@@ -1378,3 +1378,19 @@ body.admin-mode-active #notificationDropdownPanel {
   transform: none !important;
   width: 320px !important;
 }
+
+/* =========================================================
+   ADMIN CONSOLE: CLEAN CENTERED LAPTOP & MOBILE FIT
+   ========================================================= */
+body.admin-mode-active {
+  width: 100% !important;
+  min-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+body.admin-mode-active .container {
+  max-width: 1280px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 20px !important;
+}

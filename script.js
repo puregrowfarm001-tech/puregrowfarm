@@ -4621,8 +4621,8 @@ function renderProducts(list = products) {
                 💬 WhatsApp Order
               </a>
             ` : `
-              <button type="button" class="btn-action" style="background:var(--accent); color:#ffffff;" ${isAvailable ? '' : 'disabled style="background:#9ca3af; cursor:not-allowed;"'} onclick="event.stopPropagation(); addToCart(${product.id})">
-                🛒 Add Cart
+              <button type="button" class="btn-action" style="background:${isAvailable ? 'var(--accent)' : '#9ca3af'}; color:#ffffff;" onclick="event.stopPropagation(); addToCart(${product.id})">
+                ${isAvailable ? '🛒 Add Cart' : '❌ Out of Stock'}
               </button>
             `}
           </div>
@@ -4641,20 +4641,31 @@ function updateHeaderCartCounter() {
 
 function addToCart(id) {
   const product = products.find(item => item.id === id);
-  if (!product || product.stock <= 0) {
-    alert("⚠️ Abhi yeh item stock me uplabdh nahi hai!");
+  if (!product) return;
+
+  // 1. Agar product ka stock 0 ya usse kam hai
+  if (!product.bulk && (!product.stock || product.stock <= 0)) {
+    alert(
+      `⚠️ Out of Stock / स्टॉक उपलब्ध नहीं है!\n\n` +
+      `Sorry, "${product.name}" is currently out of stock.\n` +
+      `माफ़ कीजिए, "${product.name}" अभी स्टॉक में उपलब्ध नहीं है।`
+    );
     return;
   }
 
   const current = cart.get(id);
   const currentQty = current ? current.qty : 0;
 
-  if (currentQty + 1 > product.stock) {
-    alert(`⚠️ Stock me sirf ${product.stock} items hi uplabdh hain!`);
+  // 2. Agar user available stock se zyada quantity add karne ki koshish kare
+  if (!product.bulk && currentQty + 1 > product.stock) {
+    alert(
+      `⚠️ Limited Stock / स्टॉक सीमित है!\n\n` +
+      `Only ${product.stock} ${product.unit} available in stock.\n` +
+      `स्टॉक में केवल ${product.stock} ${product.unit} ही उपलब्ध हैं।`
+    );
     return;
   }
 
-  // Yahan item.delivery save hona zaroori hai
   cart.set(id, { 
     ...product, 
     price: Number(product.price),

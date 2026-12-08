@@ -572,8 +572,8 @@
   </button>
 </div>
 
-            <!-- Student Form -->
-<form id="studentForm" class="visit-form active" style="display: grid;" onsubmit="submitStudentVisit(event)">
+           <!-- Student Form (By Default Hidden) -->
+<form id="studentForm" class="visit-form" style="display: none;" onsubmit="submitStudentVisit(event)">
   <input type="text" id="sname" placeholder="Student Name" readonly required style="background:#f3f4f6; cursor:not-allowed;">
   <input type="tel" id="sphone" placeholder="Phone Number" readonly required style="background:#f3f4f6; cursor:not-allowed;">
   <input type="email" id="semail" placeholder="Email" readonly required style="background:#f3f4f6; cursor:not-allowed;">
@@ -586,7 +586,7 @@
   <input type="text" id="scollege" class="step-locked" disabled placeholder="Enter College Name" required oninput="handleStudentStepProgress()">
 
   <label style="font-size:12px; font-weight:bold;">Degree / Course Name *</label>
-  <input type="text" id="scourse" class="step-locked" disabled placeholder="e.g. B.Sc Agriculture .....="handleStudentStepProgress()">
+  <input type="text" id="scourse" class="step-locked" disabled placeholder="e.g. B.Sc Agriculture" required oninput="handleStudentStepProgress()">
   
   <!-- Locked Dates (Admin Configured) -->
   <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -599,11 +599,11 @@
   </div>
   
   <div style="background: #f8faf8; padding: 14px; border-radius: 10px; border: 1px solid var(--line); margin: 6px 0;">
-  <div class="bill-row"><span>Internship Program Fee</span><strong id="dispStudentFee">Rs 0</strong></div>
-  <div class="bill-row"><span>Taxes & Cert Logistics</span><strong id="dispStudentTax">Rs 0</strong></div>
-  <div class="bill-row" id="rowStudentLateFee" style="display: none; color: #dc2626;"><span>Late Fee</span><strong id="dispStudentLateFee">Rs 0</strong></div>
-  <div class="bill-row total"><span>Grand Total Fee</span><strong id="dispStudentTotalFee" style="color:var(--accent);">Rs 0</strong></div>
-</div>
+    <div class="bill-row"><span>Internship Program Fee</span><strong id="dispStudentFee">Rs 0</strong></div>
+    <div class="bill-row"><span>Taxes & Cert Logistics</span><strong id="dispStudentTax">Rs 0</strong></div>
+    <div class="bill-row" id="rowStudentLateFee" style="display: none; color: #dc2626;"><span>Late Fee</span><strong id="dispStudentLateFee">Rs 0</strong></div>
+    <div class="bill-row total"><span>Grand Total Fee</span><strong id="dispStudentTotalFee" style="color:var(--accent);">Rs 0</strong></div>
+  </div>
   
   <!-- Step 4: UPI ID -->
   <label style="font-size:12px; font-weight:bold;">UPI ID *</label>
@@ -626,8 +626,8 @@
   <button type="submit" id="studentSubmitBtn" disabled>Confirm Student Registration</button>
 </form>
 
-<!-- Farmer Form -->
-<form id="farmerForm" class="visit-form" style="display: none;" onsubmit="submitFarmerVisit(event)">
+<!-- Farmer Form (By Default Active & Visible) -->
+<form id="farmerForm" class="visit-form active" style="display: grid;" onsubmit="submitFarmerVisit(event)">
   <input type="text" id="fname" placeholder="Farmer Name" readonly required style="background:#f3f4f6; cursor:not-allowed;">
   <input type="tel" id="fphone" placeholder="Phone Number" readonly required style="background:#f3f4f6; cursor:not-allowed;">
   <input type="email" id="femail" placeholder="Email" readonly required style="background:#f3f4f6; cursor:not-allowed;">
@@ -637,12 +637,12 @@
     <input type="date" id="fdate" readonly required style="background:#f3f4f6; cursor:not-allowed;">
   </label>
   
- <div style="background: #f8faf8; padding: 14px; border-radius: 10px; border: 1px solid var(--line); margin: 6px 0;">
-  <div class="bill-row"><span>Farmer Training Workshop Fee</span><strong id="dispFarmerFee">Rs 0</strong></div>
-  <div class="bill-row"><span>Practical Kit & Cert Logistics</span><strong id="dispFarmerTax">Rs 0</strong></div>
-  <div class="bill-row" id="rowFarmerLateFee" style="display: none; color: #dc2626;"><span>Late Fee</span><strong id="dispFarmerLateFee">Rs 0</strong></div>
-  <div class="bill-row total"><span>Grand Total Fee</span><strong id="dispFarmerTotalFee" style="color:var(--accent);">Rs 0</strong></div>
-</div>
+  <div style="background: #f8faf8; padding: 14px; border-radius: 10px; border: 1px solid var(--line); margin: 6px 0;">
+    <div class="bill-row"><span>Farmer Training Workshop Fee</span><strong id="dispFarmerFee">Rs 0</strong></div>
+    <div class="bill-row"><span>Practical Kit & Cert Logistics</span><strong id="dispFarmerTax">Rs 0</strong></div>
+    <div class="bill-row" id="rowFarmerLateFee" style="display: none; color: #dc2626;"><span>Late Fee</span><strong id="dispFarmerLateFee">Rs 0</strong></div>
+    <div class="bill-row total"><span>Grand Total Fee</span><strong id="dispFarmerTotalFee" style="color:var(--accent);">Rs 0</strong></div>
+  </div>
 
   <!-- Step 1: Farmer UPI ID -->
   <label style="font-size:12px; font-weight:bold;">UPI ID *</label>
@@ -664,7 +664,6 @@
   <input type="text" id="fpayment" class="step-locked" placeholder="Enter 12-Digit UTR after payment" disabled required oninput="handleFarmerStepProgress()">
   <button type="submit" id="farmerSubmitBtn" disabled>Confirm Farmer Training Seat</button>
 </form>
-
           <div class="thankyou" id="visitThankyouBox">
             <h2>Registration Parameters Generated</h2>
             <pre id="visitInvoiceText"></pre>

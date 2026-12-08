@@ -12,7 +12,7 @@ const farmWhatsapp = "919067891039";
 const APP_WISE_UPI = {
   GPay: "sohamgajera01@okhdfcbank",      // Ahiya GPay UPI ID lakho
   PhonePe: "9067891039@ybl",            // Ahiya PhonePe UPI ID lakho
-  Paytm: "9067891039@ptsbi"             // Ahiya Paytm UPI ID lakho
+  Paytm: "9067891039@ptaxis"             // Ahiya Paytm UPI ID lakho
 };
 
 const farmUpiId = APP_WISE_UPI.GPay; // Default fallback automatic GPay thi lai lese

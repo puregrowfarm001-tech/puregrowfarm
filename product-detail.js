@@ -6,9 +6,9 @@ const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const PRODUCT_GALLERY_IMAGES = {
   1: ["mushroom/Screenshot 2025-10-24 154001.png", "mushroom/fresh2.jpg", "mushroom/fresh3.jpg"],
-  7: ["mushroom/pink fresh.png"],
+  7: ["mushroom/fresh pink 1.jpg"],
   2: ["mushroom/oyst dry.webp", "mushroom/dry2.jpg", "mushroom/dry3.png"],
-  8: ["mushroom/pink dry.png"],
+  8: ["mushroom/dry pink 1.jpg"],
   3: ["mushroom/oyster powder.png", "mushroom/powder2.jpg", "mushroom/powder3.jpg"],
   4: ["mushroom/methikhakhra2.png"],
   5: ["mushroom/adadpapad2.png"],
@@ -273,10 +273,7 @@ let localProducts = BASE_PRODUCTS.map(baseItem => {
             </button>
           `}
 
-          <!-- 3) Exit Button with Loader -->
-          <button type="button" class="exit-btn" style="padding:12px 20px; font-size:14px; border:none; cursor:pointer;" onclick="exitToMainWebsite()">
-            🚪 Exit to Main Website
-          </button>
+          
         </div>
       </div>
     </div>

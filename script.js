@@ -9,13 +9,7 @@ const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // =========================================================
 const farmEmail = "puregrowfarm001@gmail.com";
 const farmWhatsapp = "919067891039";
-const APP_WISE_UPI = {
-  GPay: "sohamgajera01@okhdfcbank",      // Ahiya GPay UPI ID lakho
-  PhonePe: "9067891039@ybl",            // Ahiya PhonePe UPI ID lakho
-  Paytm: "9067891039@ptaxis"             // Ahiya Paytm UPI ID lakho
-};
-
-const farmUpiId = APP_WISE_UPI.GPay; // Default fallback automatic GPay thi lai lese
+const farmUpiId = "puregrowfarm@ybl";
 const farmName = "Pure Grow Farm";
 
 const ADMIN_USERS = [
@@ -6972,25 +6966,8 @@ function applyCurrentBatchToForms() {
     }
   }
 } 
-// =========================================================
-// NO-LIMIT DYNAMIC QR CODE + DIRECT DOWNLOAD (₹1 to ₹1,00,000)
-// =========================================================
-
-// =========================================================
-// HD SCANNABLE QR CODE + UPI ID DISPLAY & DOWNLOAD
-// =========================================================
-
-// =========================================================
-// APP-WISE SEPARATE UPI ID + HD QR GENERATOR & DOWNLOAD
-// =========================================================
-
-function getSelectedAppUpiId(mode) {
-  return APP_WISE_UPI[mode] || farmUpiId;
-}
 
 async function downloadPaymentQrImage(qrUrl, amount, mode = "UPI") {
-  const activeUpiId = getSelectedAppUpiId(mode);
-
   try {
     const img = new Image();
     img.crossOrigin = "Anonymous";
@@ -7020,20 +6997,20 @@ async function downloadPaymentQrImage(qrUrl, amount, mode = "UPI") {
       // Sharp HD QR Code
       ctx.drawImage(img, padding, headerHeight);
 
-      // Bottom Amount & Selected App UPI ID
+      // Bottom Amount & Single UPI ID
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 26px Arial, sans-serif";
       ctx.fillText(`Scan & Pay (${mode}): Rs ${amount}`, canvas.width / 2, headerHeight + img.height + 34);
 
       ctx.fillStyle = "#1e293b";
       ctx.font = "bold 21px Arial, sans-serif";
-      ctx.fillText(`UPI ID: ${activeUpiId}`, canvas.width / 2, headerHeight + img.height + 70);
+      ctx.fillText(`UPI ID: ${farmUpiId}`, canvas.width / 2, headerHeight + img.height + 70);
 
       canvas.toBlob(function (blob) {
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = blobUrl;
-        link.download = `PureGrowFarm_${mode}_Rs_${amount}.png`;
+        link.download = `PureGrowFarm_UPI_Rs_${amount}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -7051,16 +7028,15 @@ async function downloadPaymentQrImage(qrUrl, amount, mode = "UPI") {
 
 function buildNoLimitPaymentBox(mode, amount) {
   const formattedAmount = Number(amount).toFixed(2);
-  const activeUpiId = getSelectedAppUpiId(mode);
   const txnRef = "PGF" + Date.now().toString().slice(-8);
-  const upiData = `upi://pay?pa=${activeUpiId}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR&tr=${txnRef}`;
+  const upiData = `upi://pay?pa=${farmUpiId}&pn=${encodeURIComponent(farmName)}&am=${formattedAmount}&cu=INR&tr=${txnRef}`;
   
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=2&ecc=M&data=${encodeURIComponent(upiData)}`;
 
   return `
     <div style="background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:14px; text-align:center; margin-top:6px;">
       <div style="font-size:13px; font-weight:800; color:#15803d; margin-bottom:6px;">
-        📲 Scan or Download HD QR for ${mode}
+        📲 Scan or Download HD QR (${mode})
       </div>
       
       <img src="${qrImageUrl}" alt="Scan & Pay QR" style="width:190px; height:190px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; background:#fff; margin:4px auto; display:block;">
@@ -7069,24 +7045,24 @@ function buildNoLimitPaymentBox(mode, amount) {
         Payable Amount: <span style="color:#16a34a;">₹${formattedAmount}</span>
       </div>
 
-      <!-- Selected App ni UPI ID Box -->
+      <!-- Single UPI ID Box -->
       <div style="background:#f8fafc; border:1px dashed #94a3b8; border-radius:6px; padding:6px 10px; margin:8px auto; display:inline-block;">
-        <span style="font-size:12px; font-weight:700; color:#334155;">${mode} UPI ID: </span>
-        <code style="font-size:13px; font-weight:800; color:#0f172a;">${activeUpiId}</code>
+        <span style="font-size:12px; font-weight:700; color:#334155;">Official UPI ID: </span>
+        <code style="font-size:13px; font-weight:800; color:#0f172a;">${farmUpiId}</code>
       </div>
 
       <!-- Download QR & Copy UPI Buttons -->
       <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0;">
         <button type="button" style="padding:7px 14px; min-height:auto; font-size:12px; background:#16a34a; font-weight:bold; border-radius:6px;" onclick="downloadPaymentQrImage('${qrImageUrl}', '${formattedAmount}', '${mode}')">
-          📥 Download ${mode} QR
+          📥 Download QR Image
         </button>
-        <button type="button" style="padding:7px 14px; min-height:auto; font-size:12px; background:#0284c7; font-weight:bold; border-radius:6px;" onclick="copyToClipboard('${activeUpiId}')">
+        <button type="button" style="padding:7px 14px; min-height:auto; font-size:12px; background:#0284c7; font-weight:bold; border-radius:6px;" onclick="copyToClipboard('${farmUpiId}')">
           📋 Copy UPI ID
         </button>
       </div>
 
       <div style="font-size:11px; color:#166534; margin-top:6px; font-weight:600; background:#f0fdf4; padding:6px; border-radius:6px;">
-        💡 <strong>"Download ${mode} QR"</strong> dabavo athva <strong>"Copy UPI ID"</strong> karine ${mode} thi payment karo ane niche 12-digit UTR nakho.
+        💡 <strong>"Download QR Image"</strong> dabavo athva <strong>"Copy UPI ID"</strong> karine ${mode} thi payment karo ane niche 12-digit UTR nakho.
       </div>
     </div>
   `;

@@ -2893,6 +2893,7 @@ function populateAdminDashboardTables() {
               <div style="display:flex; flex-direction:column; gap:4px;">
                 <button class="btn" style="padding:5px 8px; font-size:11px; background:#0f172a; border-radius:6px;" onclick="openOrderActionsMenu(${idx})">⚙️ Manage</button>
                 <button class="btn" style="padding:5px 8px; font-size:11px; background:#25d366; border-radius:6px;" onclick="sendAdminWhatsAppMessage('order', '${o.orderId}')">💬 WhatsApp</button>
+                <button class="btn" style="padding:5px 8px; font-size:11px; background:var(--danger); border-radius:6px;" onclick="adminDeleteOrder(${idx})">🗑️ Delete</button>
               </div>
             </td>
           </tr>
@@ -3042,6 +3043,7 @@ function populateAdminDashboardTables() {
                 ` : `<span style="color:#dc2626; font-weight:bold; font-size:12px;">Rejected</span>`)}
                 
                 <button type="button" class="btn" style="padding:5px 8px; font-size:11px; background:#25d366;" onclick="sendAdminWhatsAppMessage('booking', '${b.bookingId}')">💬 WhatsApp</button>
+                <button type="button" class="btn" style="padding:5px 8px; font-size:11px; background:var(--danger);" onclick="adminDeleteBooking(${idx})">🗑️ Delete</button>
               </div>
             </td>
           </tr>
@@ -3295,6 +3297,72 @@ async function updateOrderLocationDirect(idx, newLocation) {
     .eq('order_id', orderRegistry[idx].orderId);
 
   pushNotification(orderRegistry[idx].email, '📍 Live Order Location Update', `Your Order #${orderRegistry[idx].orderId} is currently at: ${newLocation}.`, 'order');
+}
+
+// =========================================================
+// ADMIN: DELETE ORDER & FARM BOOKING (SUPABASE SYNCED)
+// =========================================================
+
+async function adminDeleteOrder(idx) {
+  const o = orderRegistry[idx];
+  if (!o) return;
+
+  if (!confirm(`⚠️ Kya aap sach me Order #${o.orderId} (${o.name}) ko permanently delete karna chahte hain?`)) {
+    return;
+  }
+
+  showPgfLoader("Deleting order from database...");
+
+  const { error } = await _supabase
+    .from('pgf_orders')
+    .delete()
+    .eq('order_id', o.orderId);
+
+  hidePgfLoader();
+
+  if (error) {
+    alert("❌ Order delete karne me error aayi: " + error.message);
+    return;
+  }
+
+  orderRegistry.splice(idx, 1);
+  localStorage.setItem('pgf_orders', JSON.stringify(orderRegistry));
+
+  populateAdminDashboardTables();
+  computeFinancialLedgerStatements();
+  alert(`✅ Order #${o.orderId} successfully delete ho gaya hai!`);
+}
+
+async function adminDeleteBooking(idx) {
+  const b = bookingsRegistry[idx];
+  if (!b) return;
+
+  if (!confirm(`⚠️ Kya aap sach me Booking #${b.bookingId} (${b.name} - ${b.type}) ko permanently delete karna chahte hain?`)) {
+    return;
+  }
+
+  showPgfLoader("Deleting booking from database...");
+
+  const { error } = await _supabase
+    .from('pgf_bookings')
+    .delete()
+    .eq('booking_id', b.bookingId);
+
+  hidePgfLoader();
+
+  if (error) {
+    alert("❌ Booking delete karne me error aayi: " + error.message);
+    return;
+  }
+
+  bookingsRegistry.splice(idx, 1);
+  localStorage.setItem('pgf_bookings', JSON.stringify(bookingsRegistry));
+
+  populateAdminDashboardTables();
+  computeFinancialLedgerStatements();
+  if (typeof renderAdminRegBookingTable === "function") renderAdminRegBookingTable();
+  if (typeof renderBatchHistoryTables === "function") renderBatchHistoryTables();
+  alert(`✅ Booking #${b.bookingId} successfully delete ho gayi hai!`);
 }
 
 async function updateExpectedDeliveryDate(idx, newDate) {

@@ -860,11 +860,9 @@ th { background: #f8faf8; font-weight: 700; }
   word-wrap: break-word;
 }
 
-/* --- Fixed Signatures Over the Lines (Shifted Upwards) --- */
-/* --- Signatures Lifted Completely Above Line and Names --- */
 .pdf-signatures-overlay {
   position: absolute;
-  bottom: 172px !important; /* Signature ko line ke kafi upar lift kiya gaya hai */
+  bottom: 138px !important; /* 172px se kam karke 138px kiya taaki line ko touch kare */
   left: 0;
   width: 794px;
   display: flex;
@@ -880,7 +878,7 @@ th { background: #f8faf8; font-weight: 700; }
   width: 235px;
   height: 75px;
   display: flex;
-  align-items: center; /* Signature center me float hogi */
+  align-items: flex-end; /* center se flex-end kiya taaki sign bilkul line ke upar baithe */
   justify-content: center;
 }
 

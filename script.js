@@ -1702,7 +1702,7 @@ window.downloadLetterpadPDF = function(bookingId) {
     }
     .signatures-row {
       position: absolute;
-      bottom: 45mm;
+      bottom: 36.5mm; /* 45mm se kam karke 36.5mm kiya */
       left: 0;
       width: 210mm;
       display: flex;
@@ -1715,7 +1715,7 @@ window.downloadLetterpadPDF = function(bookingId) {
       width: 62mm;
       height: 20mm;
       display: flex;
-      align-items: center;
+      align-items: flex-end; /* center ki jagah flex-end */
       justify-content: center;
     }
     .sign-slot img {
@@ -8018,7 +8018,7 @@ function printDirectPdfLetter() {
         }
         .pdf-signatures-overlay {
           position: absolute !important;
-          bottom: 45mm !important;
+          bottom: 36.5mm !important; /* 45mm se kam karke 36.5mm kiya */
           left: 0 !important;
           width: 210mm !important;
           display: flex !important;
@@ -8031,7 +8031,7 @@ function printDirectPdfLetter() {
           width: 62mm !important;
           height: 20mm !important;
           display: flex !important;
-          align-items: center !important;
+          align-items: flex-end !important; /* center ki jagah flex-end */
           justify-content: center !important;
         }
         .pdf-sign-box-left img, .pdf-sign-box-right img {

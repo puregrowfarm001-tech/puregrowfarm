@@ -5271,8 +5271,8 @@ function downloadCertificatePDF(bookingId) {
 
   const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
   const logoUrl = basePath + "mushroom/pgf logo.png";
-  const sohamSignUrl = basePath + "mushroom/soham sign.png";
-  const jeetSignUrl = basePath + "mushroom/jeet sign.png";
+  const sohamSignUrl = basePath + "mushroom/soham sign1.png";
+  const jeetSignUrl = basePath + "mushroom/jeet sign1.png";
 
   const certificateHTML = `<!DOCTYPE html>
 <html>

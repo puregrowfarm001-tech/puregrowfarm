@@ -1701,16 +1701,16 @@ window.downloadLetterpadPDF = function(bookingId) {
       text-align: justify;
     }
     .signatures-row {
-      position: absolute;
-      bottom: 36.5mm; /* 45mm se kam karke 36.5mm kiya */
-      left: 0;
-      width: 210mm;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 14mm;
-      box-sizing: border-box;
-      z-index: 3;
-    }
+  position: absolute;
+  bottom: 40.8mm;
+  left: 0;
+  width: 210mm;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14mm;
+  box-sizing: border-box;
+  z-index: 3;
+}
     .sign-slot {
       width: 62mm;
       height: 20mm;
@@ -8017,16 +8017,16 @@ function printDirectPdfLetter() {
           overflow: hidden !important;
         }
         .pdf-signatures-overlay {
-          position: absolute !important;
-          bottom: 36.5mm !important; /* 45mm se kam karke 36.5mm kiya */
-          left: 0 !important;
-          width: 210mm !important;
-          display: flex !important;
-          justify-content: space-between !important;
-          padding: 0 13mm !important;
-          box-sizing: border-box !important;
-          z-index: 3 !important;
-        }
+  position: absolute !important;
+  bottom: 40.8mm !important;
+  left: 0 !important;
+  width: 210mm !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 0 13mm !important;
+  box-sizing: border-box !important;
+  z-index: 3 !important;
+}
         .pdf-sign-box-left, .pdf-sign-box-right {
           width: 62mm !important;
           height: 20mm !important;

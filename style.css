@@ -862,7 +862,7 @@ th { background: #f8faf8; font-weight: 700; }
 
 .pdf-signatures-overlay {
   position: absolute;
-  bottom: 138px !important; /* 172px se kam karke 138px kiya taaki line ko touch kare */
+  bottom: 154px !important; /* Line ni bilkul just upar touch thaine rahese */
   left: 0;
   width: 794px;
   display: flex;

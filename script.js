@@ -7942,10 +7942,10 @@ function printDirectPdfLetter() {
   if (bgImg) bgImg.src = basePath + "mushroom/PGF latter pad.jpg";
 
   const sohamImg = clone.querySelector("#sohamSignImg");
-  if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign.png";
+  if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign1.png";
 
   const jeetImg = clone.querySelector("#jeetSignImg");
-  if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign.png";
+  if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign1.png";
 
   const printWindow = window.open('', '_blank');
   printWindow.document.write(`

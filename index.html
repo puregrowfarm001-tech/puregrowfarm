@@ -1604,12 +1604,12 @@
         </div>
       </div>
 
-      <!-- ERP Segment: 2-Page Dynamic A4 Letter Pad -->
+      <!-- ERP Segment: Strict A4 Letter Pad with Exact Signatures -->
       <div id="erpLetterPadTab" class="erp-section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
           <div>
-            <h3 style="margin: 0; color: #165b26;">📝 Pure Grow Farm - Official A4 Letter Pad (Auto 1 or 2 Pages)</h3>
-            <p class="muted" style="margin: 4px 0 0 0; font-size: 13px;">Page 1: Max 24 Lines | Page 2: Max 30 Lines (Total 54 Lines). 24 lines se zyada likhte hi Page 2 automatic ban jayega.</p>
+            <h3 style="margin: 0; color: #165b26;">📝 Pure Grow Farm - A4 Letter Pad</h3>
+            <p class="muted" style="margin: 4px 0 0 0; font-size: 13px;">Text likhein, date chunein aur direct PDF download karein.</p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn" style="background: #165b26;" onclick="printDirectPdfLetter()">📥 Download / Save PDF</button>
@@ -1624,31 +1624,32 @@
           </div>
 
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-              <label style="font-size: 12px; font-weight: bold; color: #334155;">✍️ Letter Content (Page 1: 34 Lines + Page 2: 29 Lines = Max 63 Lines):</label>
-              <span id="a4CapacityBadge" style="font-size: 12px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 3px 10px; border-radius: 6px; border: 1px solid #bbf7d0;">
-                Lines: 0 / 63 Lines (1 Page)
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label style="font-size: 12px; font-weight: bold; color: #334155;">✍️ Letter Content (Maximum 24 Lines Allowed):</label>
+              <span id="a4CapacityBadge" style="font-size: 12px; font-weight: bold; color: #16a34a; background: #f0fdf4; padding: 2px 8px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                Lines: 0 / 24 Lines
               </span>
             </div>
-            <textarea id="pdfInputContent" rows="12" style="width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;" oninput="syncPdfText()" placeholder="Yahan apna text type karein... (24 lines tak 1 page, usse zyada hone par Page 1 me 34 lines + Page 2 me 29 lines)"></textarea>
+            <textarea id="pdfInputContent" rows="10" style="width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;" oninput="syncPdfText()" placeholder="Yahan apna text type karein (Max 24 lines)..."></textarea>
           </div>
         </div>
 
-        <!-- Live Exact A4 Preview Wrapper -->
+        <!-- Live Exact A4 Frame -->
         <h4 style="margin: 0 0 10px 0; color: #0f172a;">👁️ Live A4 Preview</h4>
-        <div class="pdf-viewport-wrapper" style="flex-direction: column; align-items: center; gap: 24px;">
-          
-          <!-- PAGE 1 -->
+        <div class="pdf-viewport-wrapper">
           <div id="printablePdfDocument" class="interactive-pdf-page">
+            
+            <!-- Letterpad Template Image -->
             <img src="mushroom/PGF latter pad.jpg" alt="Pure Grow Farm Letterpad" class="pdf-bg-sheet" id="letterpadBgImg">
 
+            <!-- Writing Area -->
             <div class="pdf-write-canvas">
               <div id="pdfLiveDate" class="pdf-canvas-date"></div>
               <div id="pdfLiveBody" class="pdf-canvas-text">Yahan apna text likhein...</div>
             </div>
 
-            <!-- Page 1 Signatures (24 lines se zyada hone par automatically hide ho jayenge) -->
-            <div id="page1SignaturesOverlay" class="pdf-signatures-overlay">
+            <!-- Both Signatures Positioned Accurately Above Their Respective Names -->
+            <div class="pdf-signatures-overlay">
               <div class="pdf-sign-box-left">
                 <img src="mushroom/soham sign1.png" alt="Soham Gajera Signature" id="sohamSignImg">
               </div>
@@ -1656,30 +1657,8 @@
                 <img src="mushroom/jeet sign1.png" alt="Jeet Gajera Signature" id="jeetSignImg">
               </div>
             </div>
+
           </div>
-
-          <!-- PAGE 2 (Top Header Hidden + Bottom Signatures Visible) -->
-          <div id="printablePdfDocumentPage2" class="interactive-pdf-page hide-top-header-area" style="display: none;">
-            <img src="mushroom/PGF latter pad.jpg" alt="Pure Grow Farm Letterpad Page 2" class="pdf-bg-sheet" id="letterpadBgImg2">
-
-            <!-- Page 2 Bilkul Upar Se Start Hoga (Max 30 Lines) -->
-            <div class="pdf-write-canvas-page2">
-              <div id="pdfLiveBodyPage2" class="pdf-canvas-text-page2"></div>
-            </div>
-
-            <!-- Page 2 Bottom Signatures -->
-            <div id="page2SignaturesOverlay" class="pdf-signatures-overlay">
-              <div class="pdf-sign-box-left">
-                <img src="mushroom/soham sign1.png" alt="Soham Gajera Signature" id="sohamSignImg2">
-              </div>
-              <div class="pdf-sign-box-right">
-                <img src="mushroom/jeet sign1.png" alt="Jeet Gajera Signature" id="jeetSignImg2">
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
         </div>
       </div>
 

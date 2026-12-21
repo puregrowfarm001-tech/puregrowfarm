@@ -1570,8 +1570,8 @@ window.downloadLetterpadPDF = function(bookingId) {
 
   const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
   const bgImgUrl = basePath + "mushroom/PGF latter pad.jpg";
-  const sohamSignUrl = basePath + "mushroom/soham sign.png";
-  const jeetSignUrl = basePath + "mushroom/jeet sign.png";
+  const sohamSignUrl = basePath + "mushroom/soham sign1.png";
+  const jeetSignUrl = basePath + "mushroom/jeet sign1.png";
 
   const issueDate = targetBooking.letterpadIssueDate || getTodayIsoString();
   const isStudent = targetBooking.type === "Student";
@@ -7972,103 +7972,195 @@ function initPdfLetterpad() {
   syncPdfText();
 }
 
-// =========================================================
-// 2-PAGE DYNAMIC A4 LETTERPAD LOGIC (24 LINES P1 + 30 LINES P2)
-// =========================================================
-function wrapTextIntoVisualLines(text, charsPerLine = 75) {
-  if (!text) return [];
-  const paragraphs = text.split("\n");
-  const visualLines = [];
-
-  paragraphs.forEach(p => {
-    if (p.length === 0) {
-      visualLines.push("");
-    } else {
-      let remaining = p;
-      while (remaining.length > 0) {
-        if (remaining.length <= charsPerLine) {
-          visualLines.push(remaining);
-          break;
-        }
-        // Word break check taaki beech me se word na kate
-        let breakIdx = remaining.lastIndexOf(" ", charsPerLine);
-        if (breakIdx <= 0) breakIdx = charsPerLine;
-        visualLines.push(remaining.slice(0, breakIdx));
-        remaining = remaining.slice(breakIdx).trimStart();
-      }
-    }
-  });
-
-  return visualLines;
-}
-
+// Exact 24 Lines Calculation & Enforcement
 function syncPdfText() {
   const dateVal = document.getElementById("pdfInputDate")?.value;
   const contentInput = document.getElementById("pdfInputContent");
   let contentVal = contentInput ? contentInput.value : "";
 
-  const page1Container = document.getElementById("printablePdfDocument");
-  const page2Container = document.getElementById("printablePdfDocumentPage2");
   const dispDate = document.getElementById("pdfLiveDate");
-  const dispBodyP1 = document.getElementById("pdfLiveBody");
-  const dispBodyP2 = document.getElementById("pdfLiveBodyPage2");
-  const page1Sign = document.getElementById("page1SignaturesOverlay");
+  const dispBody = document.getElementById("pdfLiveBody");
   const badge = document.getElementById("a4CapacityBadge");
 
   if (dispDate) {
     dispDate.textContent = dateVal ? `Date: ${new Date(dateVal).toLocaleDateString('en-IN')}` : "";
   }
 
-  let visualLines = wrapTextIntoVisualLines(contentVal, 76);
+  // Calculate actual lines (considering Enters and auto-wrapped long sentences)
+  function calculateTotalLines(text) {
+    if (!text) return 0;
+    const rawParagraphs = text.split("\n");
+    let totalLines = 0;
+    const charsPerLine = 75; // Average characters in 1 printed A4 line
+    
+    rawParagraphs.forEach(p => {
+      if (p.length === 0) {
+        totalLines += 1; // Empty newline count
+      } else {
+        totalLines += Math.ceil(p.length / charsPerLine);
+      }
+    });
+    return totalLines;
+  }
 
-  // Page 1 = 34 Lines + Page 2 = 29 Lines = 63 Lines total
-  const P1_LIMIT = 34;
-  const MAX_TOTAL_LINES = 63;
+  let totalLines = calculateTotalLines(contentVal);
 
-  if (visualLines.length > MAX_TOTAL_LINES) {
-    alert(`⚠️ Maximum ${MAX_TOTAL_LINES} lines allowed hain (Page 1: ${P1_LIMIT} Lines + Page 2: 29 Lines)!`);
-    while (wrapTextIntoVisualLines(contentVal, 76).length > MAX_TOTAL_LINES && contentVal.length > 0) {
+  // If user exceeds 24 lines, prevent additional typing
+  if (totalLines > 24) {
+    alert("⚠️ Letter pad ma fakt 24 lines sudhi j lakhay chhe! 24 thi vadhare lines allow nathi.");
+    
+    // Trim text back until lines are <= 24
+    while (calculateTotalLines(contentVal) > 24 && contentVal.length > 0) {
       contentVal = contentVal.slice(0, -1);
     }
     contentInput.value = contentVal;
-    visualLines = wrapTextIntoVisualLines(contentVal, 76);
+    totalLines = calculateTotalLines(contentVal);
   }
 
-  const totalLines = visualLines.length;
-  const isTwoPages = totalLines > 24;
-
+  // Update capacity badge display
   if (badge) {
-    badge.textContent = `Lines: ${totalLines} / ${MAX_TOTAL_LINES} Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
-    badge.style.color = totalLines >= 60 ? "#dc2626" : "#16a34a";
-    badge.style.background = totalLines >= 60 ? "#fef2f2" : "#f0fdf4";
-    badge.style.borderColor = totalLines >= 60 ? "#fca5a5" : "#bbf7d0";
-  }
-
-  if (!isTwoPages) {
-    // --- 1 PAGE MODE (<= 24 Lines with Bottom Signature) ---
-    if (dispBodyP1) {
-      dispBodyP1.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
-    }
-    if (page1Container) page1Container.classList.remove("hide-bottom-sign-area");
-    if (page1Sign) page1Sign.style.display = "flex";
-    if (page2Container) page2Container.style.display = "none";
-    if (dispBodyP2) dispBodyP2.textContent = "";
-  } else {
-    // --- 2 PAGE MODE (Page 1 = 34 Lines, Page 2 = 29 Lines) ---
-    const page1Lines = visualLines.slice(0, P1_LIMIT);
-    const page2Lines = visualLines.slice(P1_LIMIT, MAX_TOTAL_LINES);
-
-    if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
-    if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
-
-    if (page1Container) page1Container.classList.add("hide-bottom-sign-area");
-    if (page1Sign) page1Sign.style.display = "none";
-
-    if (page2Container) {
-      page2Container.classList.add("hide-top-header-area");
-      page2Container.style.display = page2Lines.length > 0 ? "block" : "none";
+    badge.textContent = `Lines: ${totalLines} / 24 Lines`;
+    if (totalLines >= 22) {
+      badge.style.color = "#dc2626";
+      badge.style.background = "#fef2f2";
+      badge.style.borderColor = "#fca5a5";
+    } else {
+      badge.style.color = "#16a34a";
+      badge.style.background = "#f0fdf4";
+      badge.style.borderColor = "#bbf7d0";
     }
   }
+
+  if (dispBody) {
+    dispBody.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
+  }
+}
+
+function printDirectPdfLetter() {
+  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+  const pdfFrame = document.getElementById("printablePdfDocument");
+  if (!pdfFrame) return;
+
+  const clone = pdfFrame.cloneNode(true);
+  
+  // Set absolute URLs for printing
+  const bgImg = clone.querySelector("#letterpadBgImg");
+  if (bgImg) bgImg.src = basePath + "mushroom/PGF latter pad.jpg";
+
+  const sohamImg = clone.querySelector("#sohamSignImg");
+  if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign1.png";
+
+  const jeetImg = clone.querySelector("#jeetSignImg");
+  if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign1.png";
+
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Pure Grow Farm - Official Letter</title>
+      <style>
+        @page { 
+          size: A4 portrait; 
+          margin: 0; 
+        }
+        html, body {
+          width: 210mm;
+          height: 297mm;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+          background: #fff;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .interactive-pdf-page {
+          position: relative !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          max-width: 210mm !important;
+          max-height: 297mm !important;
+          overflow: hidden !important;
+          box-shadow: none !important;
+          margin: 0 !important;
+        }
+        .pdf-bg-sheet {
+          position: absolute !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          object-fit: fill !important;
+          z-index: 1 !important;
+        }
+        .pdf-write-canvas {
+          position: relative !important;
+          z-index: 2 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          padding: 52mm 16mm 48mm 16mm !important;
+          box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+        }
+        .pdf-canvas-date {
+          text-align: right !important;
+          font-family: Arial, sans-serif !important;
+          font-size: 13.5px !important;
+          font-weight: bold !important;
+          color: #111 !important;
+          margin-bottom: 12px !important;
+        }
+        .pdf-canvas-text {
+          font-family: Arial, Helvetica, sans-serif !important;
+          font-size: 14.5px !important;
+          line-height: 1.75 !important;
+          color: #0f172a !important;
+          white-space: pre-wrap !important;
+          text-align: justify !important;
+          overflow: hidden !important;
+        }
+        .pdf-signatures-overlay {
+  position: absolute !important;
+  bottom: 40.8mm !important;
+  left: 0 !important;
+  width: 210mm !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 0 13mm !important;
+  box-sizing: border-box !important;
+  z-index: 3 !important;
+}
+        .pdf-sign-box-left, .pdf-sign-box-right {
+          width: 62mm !important;
+          height: 20mm !important;
+          display: flex !important;
+          align-items: flex-end !important; /* center ki jagah flex-end */
+          justify-content: center !important;
+        }
+        .pdf-sign-box-left img, .pdf-sign-box-right img {
+          max-width: 52mm !important;
+          max-height: 20mm !important;
+          object-fit: contain !important;
+          mix-blend-mode: multiply !important;
+        }
+      </style>
+    </head>
+    <body>
+      ${clone.outerHTML}
+      <script>
+        window.onload = function() {
+          setTimeout(function() { 
+            window.print(); 
+          }, 350);
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
 }
 
 document.addEventListener("DOMContentLoaded", () => {

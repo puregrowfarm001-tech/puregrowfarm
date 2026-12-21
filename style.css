@@ -1430,30 +1430,36 @@ body.admin-mode-active .container {
    PAGE 1 & PAGE 2 COMPLETE FOOTER / HEADER MASKING + 34 & 29 LINES
    ========================================================= */
 
-/* Page 1: Jab 2 pages hon to bottom ka poora footer (Signatures + Green Wave + Mushrooms) bilkul hide karega */
+/* =========================================================
+   PAGE 1: NICHE 3 LINE KI SPACE CHHOD KAR POORA FILL (38 LINES)
+   ========================================================= */
+
+/* Page 1: Bottom signature + green wave hide (sirf 3 line margin ke niche) */
 .hide-bottom-sign-area::after {
   content: '';
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 195px; /* Neeche ke bilkul end (bottom: 0) se poora footer white karega */
+  height: 195px;
   background: #ffffff;
   z-index: 2;
   pointer-events: none;
 }
 
-/* Page 1 Writing Area: 40 Lines fit karne ke liye */
+/* Page 1 Writing Area: Upar header ke niche se neeche sirf 3 line (~68px) space chhod kar */
 .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-  padding: 192px 58px 45px 58px !important;
+  padding: 195px 58px 68px 58px !important;
 }
 
 .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
-  line-height: 21px !important; /* 40 lines x 21px = 840px exact fit */
-  max-height: 850px !important;
+  font-size: 14.5px !important;
+  line-height: 22px !important; /* 38 lines x 22px = 836px (neeche sirf 3 line space bachegi, koi letter nahi katega) */
+  max-height: 840px !important;
+  overflow: visible !important;
 }
 
-/* Page 2: Top ka Pure Grow Farm Header poori tarah hide karne ke liye */
+/* Page 2: Top Header Hide */
 .hide-top-header-area::before {
   content: '';
   position: absolute;
@@ -1466,7 +1472,7 @@ body.admin-mode-active .container {
   pointer-events: none;
 }
 
-/* Page 2 Writing Area: Bilkul upar se start hoga aur 29 Lines fit hongi */
+/* Page 2 Writing Area: Upar se start + 29 Lines */
 .pdf-write-canvas-page2 {
   position: relative;
   z-index: 3;
@@ -1482,12 +1488,12 @@ body.admin-mode-active .container {
 .pdf-canvas-text-page2 {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 14.5px;
-  line-height: 27.5px; /* 29 lines x 27.5px = 797.5px exact fit */
+  line-height: 27.5px; /* 29 lines x 27.5px = 797.5px */
   max-height: 805px;
   color: #0f172a;
   white-space: pre-wrap;
   text-align: justify;
-  overflow: hidden;
+  overflow: visible !important;
   word-wrap: break-word;
 }
 

@@ -8019,31 +8019,34 @@ function syncPdfText() {
     dispDate.textContent = dateVal ? `Date: ${new Date(dateVal).toLocaleDateString('en-IN')}` : "";
   }
 
-  let visualLines = wrapTextIntoVisualLines(contentVal, 75);
+  // 76 chars per line matches exact width of 794px A4 page with 58px padding
+  let visualLines = wrapTextIntoVisualLines(contentVal, 76);
 
-  // Max limit: Page 1 (40 lines) + Page 2 (29 lines) = 69 lines total
-  if (visualLines.length > 69) {
-    alert("⚠️ Maximum 69 lines allowed hain (Page 1: 40 Lines + Page 2: 29 Lines)!");
-    while (wrapTextIntoVisualLines(contentVal, 75).length > 69 && contentVal.length > 0) {
+  // Page 1 = 38 Lines (leaves exact 3 lines bottom margin) + Page 2 = 29 Lines = 67 Lines total
+  const P1_LIMIT = 38;
+  const MAX_TOTAL_LINES = 67;
+
+  if (visualLines.length > MAX_TOTAL_LINES) {
+    alert(`⚠️ Maximum ${MAX_TOTAL_LINES} lines allowed hain (Page 1: ${P1_LIMIT} Lines + Page 2: 29 Lines)!`);
+    while (wrapTextIntoVisualLines(contentVal, 76).length > MAX_TOTAL_LINES && contentVal.length > 0) {
       contentVal = contentVal.slice(0, -1);
     }
     contentInput.value = contentVal;
-    visualLines = wrapTextIntoVisualLines(contentVal, 75);
+    visualLines = wrapTextIntoVisualLines(contentVal, 76);
   }
 
   const totalLines = visualLines.length;
-  // 24 lines tak 1 page (signature ke saath); 24 se zyada hote hi Page 1 mein 40 lines + Page 2 mein 29 lines
   const isTwoPages = totalLines > 24;
 
   if (badge) {
-    badge.textContent = `Lines: ${totalLines} / 69 Lines (${isTwoPages ? '2 Pages: P1=40, P2=29' : '1 Page'})`;
-    badge.style.color = totalLines >= 65 ? "#dc2626" : "#16a34a";
-    badge.style.background = totalLines >= 65 ? "#fef2f2" : "#f0fdf4";
-    badge.style.borderColor = totalLines >= 65 ? "#fca5a5" : "#bbf7d0";
+    badge.textContent = `Lines: ${totalLines} / ${MAX_TOTAL_LINES} Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
+    badge.style.color = totalLines >= 63 ? "#dc2626" : "#16a34a";
+    badge.style.background = totalLines >= 63 ? "#fef2f2" : "#f0fdf4";
+    badge.style.borderColor = totalLines >= 63 ? "#fca5a5" : "#bbf7d0";
   }
 
   if (!isTwoPages) {
-    // --- 1 PAGE MODE (<= 24 Lines with Bottom Signature & Wave) ---
+    // --- 1 PAGE MODE (<= 24 Lines with Bottom Signature) ---
     if (dispBodyP1) {
       dispBodyP1.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
     }
@@ -8052,18 +8055,16 @@ function syncPdfText() {
     if (page2Container) page2Container.style.display = "none";
     if (dispBodyP2) dispBodyP2.textContent = "";
   } else {
-    // --- 2 PAGE MODE (Page 1 = 40 Lines, Page 2 = 29 Lines) ---
-    const page1Lines = visualLines.slice(0, 40);
-    const page2Lines = visualLines.slice(40, 69);
+    // --- 2 PAGE MODE (Page 1 = 38 Lines, Page 2 = 29 Lines) ---
+    const page1Lines = visualLines.slice(0, P1_LIMIT);
+    const page2Lines = visualLines.slice(P1_LIMIT, MAX_TOTAL_LINES);
 
     if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
     if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
 
-    // Page 1 bottom ka poora footer (Signatures + Green Wave + Mushrooms) hide karein
     if (page1Container) page1Container.classList.add("hide-bottom-sign-area");
     if (page1Sign) page1Sign.style.display = "none";
 
-    // Page 2 show karein (top header hidden, bottom signature + green wave visible)
     if (page2Container) {
       page2Container.classList.add("hide-top-header-area");
       page2Container.style.display = page2Lines.length > 0 ? "block" : "none";
@@ -8145,7 +8146,6 @@ function printDirectPdfLetter() {
           object-fit: fill !important;
           z-index: 1 !important;
         }
-        /* Print me Page 1 bottom ka poora footer (Signatures + Green Wave + Mushrooms) hide */
         .hide-bottom-sign-area::after {
           content: '' !important;
           position: absolute !important;
@@ -8156,7 +8156,6 @@ function printDirectPdfLetter() {
           background: #ffffff !important;
           z-index: 2 !important;
         }
-        /* Print me Page 2 top header hide */
         .hide-top-header-area::before {
           content: '' !important;
           position: absolute !important;
@@ -8176,11 +8175,10 @@ function printDirectPdfLetter() {
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;
-          overflow: hidden !important;
         }
-        /* Print me Page 1 ke andar 40 lines cleanly fit karne ke liye */
+        /* Page 1: Neeche sirf 3 line (~18mm) space chhod kar 38 lines fit hongi */
         .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-          padding: 50mm 16mm 12mm 16mm !important;
+          padding: 51mm 16mm 18mm 16mm !important;
         }
         .pdf-write-canvas-page2 {
           position: relative !important;
@@ -8191,7 +8189,6 @@ function printDirectPdfLetter() {
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;
-          overflow: hidden !important;
         }
         .pdf-canvas-date {
           text-align: right !important;
@@ -8199,7 +8196,7 @@ function printDirectPdfLetter() {
           font-size: 13.5px !important;
           font-weight: bold !important;
           color: #111 !important;
-          margin-bottom: 8px !important;
+          margin-bottom: 10px !important;
         }
         .pdf-canvas-text {
           font-family: Arial, Helvetica, sans-serif !important;
@@ -8208,10 +8205,9 @@ function printDirectPdfLetter() {
           color: #0f172a !important;
           white-space: pre-wrap !important;
           text-align: justify !important;
-          overflow: hidden !important;
         }
         .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
-          line-height: 1.44 !important;
+          line-height: 1.51 !important;
         }
         .pdf-canvas-text-page2 {
           font-family: Arial, Helvetica, sans-serif !important;
@@ -8220,7 +8216,6 @@ function printDirectPdfLetter() {
           color: #0f172a !important;
           white-space: pre-wrap !important;
           text-align: justify !important;
-          overflow: hidden !important;
         }
         .pdf-signatures-overlay {
           position: absolute !important;
@@ -8262,7 +8257,6 @@ function printDirectPdfLetter() {
   `);
   printWindow.document.close();
 }
-
 
 
 document.addEventListener("DOMContentLoaded", () => {

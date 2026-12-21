@@ -1392,3 +1392,31 @@ body.admin-mode-active .container {
   margin: 0 auto !important;
   padding: 20px !important;
 }
+
+/* =========================================================
+   PAGE 2 A4 LETTERPAD STYLING (TOP START + 30 LINES)
+   ========================================================= */
+.pdf-write-canvas-page2 {
+  position: relative;
+  z-index: 2;
+  width: 794px;
+  height: 1123px;
+  /* Upar se start hoga (155px top margin, 58px left/right, 225px bottom signature safe zone) */
+  padding: 155px 58px 225px 58px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pdf-canvas-text-page2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14.5px;
+  line-height: 24.5px; /* 30 lines x 24.5px = 735px exact fit */
+  max-height: 740px;
+  color: #0f172a;
+  white-space: pre-wrap;
+  text-align: justify;
+  overflow: hidden;
+  word-wrap: break-word;
+}

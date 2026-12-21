@@ -7972,55 +7972,71 @@ function initPdfLetterpad() {
   syncPdfText();
 }
 
-// Exact 24 Lines Calculation & Enforcement
+// =========================================================
+// 2-PAGE DYNAMIC A4 LETTERPAD LOGIC (24 LINES P1 + 30 LINES P2)
+// =========================================================
+function wrapTextIntoVisualLines(text, charsPerLine = 75) {
+  if (!text) return [];
+  const paragraphs = text.split("\n");
+  const visualLines = [];
+
+  paragraphs.forEach(p => {
+    if (p.length === 0) {
+      visualLines.push("");
+    } else {
+      let remaining = p;
+      while (remaining.length > 0) {
+        if (remaining.length <= charsPerLine) {
+          visualLines.push(remaining);
+          break;
+        }
+        // Word break check taaki beech me se word na kate
+        let breakIdx = remaining.lastIndexOf(" ", charsPerLine);
+        if (breakIdx <= 0) breakIdx = charsPerLine;
+        visualLines.push(remaining.slice(0, breakIdx));
+        remaining = remaining.slice(breakIdx).trimStart();
+      }
+    }
+  });
+
+  return visualLines;
+}
+
 function syncPdfText() {
   const dateVal = document.getElementById("pdfInputDate")?.value;
   const contentInput = document.getElementById("pdfInputContent");
   let contentVal = contentInput ? contentInput.value : "";
 
   const dispDate = document.getElementById("pdfLiveDate");
-  const dispBody = document.getElementById("pdfLiveBody");
+  const dispBodyP1 = document.getElementById("pdfLiveBody");
+  const dispBodyP2 = document.getElementById("pdfLiveBodyPage2");
+  const page1Sign = document.getElementById("page1SignaturesOverlay");
+  const page2Container = document.getElementById("printablePdfDocumentPage2");
   const badge = document.getElementById("a4CapacityBadge");
 
   if (dispDate) {
     dispDate.textContent = dateVal ? `Date: ${new Date(dateVal).toLocaleDateString('en-IN')}` : "";
   }
 
-  // Calculate actual lines (considering Enters and auto-wrapped long sentences)
-  function calculateTotalLines(text) {
-    if (!text) return 0;
-    const rawParagraphs = text.split("\n");
-    let totalLines = 0;
-    const charsPerLine = 75; // Average characters in 1 printed A4 line
-    
-    rawParagraphs.forEach(p => {
-      if (p.length === 0) {
-        totalLines += 1; // Empty newline count
-      } else {
-        totalLines += Math.ceil(p.length / charsPerLine);
-      }
-    });
-    return totalLines;
-  }
+  let visualLines = wrapTextIntoVisualLines(contentVal, 75);
 
-  let totalLines = calculateTotalLines(contentVal);
-
-  // If user exceeds 24 lines, prevent additional typing
-  if (totalLines > 24) {
-    alert("⚠️ Letter pad ma fakt 24 lines sudhi j lakhay chhe! 24 thi vadhare lines allow nathi.");
-    
-    // Trim text back until lines are <= 24
-    while (calculateTotalLines(contentVal) > 24 && contentVal.length > 0) {
+  // Max limit: Page 1 (24 lines) + Page 2 (30 lines) = 54 lines total
+  if (visualLines.length > 54) {
+    alert("⚠️ Maximum 54 lines allowed hain (Page 1: 24 Lines + Page 2: 30 Lines)!");
+    while (wrapTextIntoVisualLines(contentVal, 75).length > 54 && contentVal.length > 0) {
       contentVal = contentVal.slice(0, -1);
     }
     contentInput.value = contentVal;
-    totalLines = calculateTotalLines(contentVal);
+    visualLines = wrapTextIntoVisualLines(contentVal, 75);
   }
 
-  // Update capacity badge display
+  const totalLines = visualLines.length;
+  const isTwoPages = totalLines > 24;
+
+  // Badge update
   if (badge) {
-    badge.textContent = `Lines: ${totalLines} / 24 Lines`;
-    if (totalLines >= 22) {
+    badge.textContent = `Lines: ${totalLines} / 54 Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
+    if (totalLines >= 50) {
       badge.style.color = "#dc2626";
       badge.style.background = "#fef2f2";
       badge.style.borderColor = "#fca5a5";
@@ -8031,27 +8047,56 @@ function syncPdfText() {
     }
   }
 
-  if (dispBody) {
-    dispBody.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
+  if (!isTwoPages) {
+    // --- SINGLE PAGE MODE (<= 24 Lines) ---
+    if (dispBodyP1) {
+      dispBodyP1.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
+    }
+    if (page1Sign) page1Sign.style.display = "flex";
+    if (page2Container) page2Container.style.display = "none";
+    if (dispBodyP2) dispBodyP2.textContent = "";
+  } else {
+    // --- TWO PAGE MODE (> 24 Lines) ---
+    const page1Lines = visualLines.slice(0, 24);
+    const page2Lines = visualLines.slice(24, 54);
+
+    if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
+    if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
+
+    // Page 1 signature hide, Page 2 show with signature at bottom
+    if (page1Sign) page1Sign.style.display = "none";
+    if (page2Container) page2Container.style.display = "block";
   }
 }
 
 function printDirectPdfLetter() {
   const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-  const pdfFrame = document.getElementById("printablePdfDocument");
-  if (!pdfFrame) return;
+  const page1Frame = document.getElementById("printablePdfDocument");
+  const page2Frame = document.getElementById("printablePdfDocumentPage2");
+  if (!page1Frame) return;
 
-  const clone = pdfFrame.cloneNode(true);
-  
-  // Set absolute URLs for printing
-  const bgImg = clone.querySelector("#letterpadBgImg");
-  if (bgImg) bgImg.src = basePath + "mushroom/PGF latter pad.jpg";
+  const isTwoPages = page2Frame && page2Frame.style.display !== "none";
 
-  const sohamImg = clone.querySelector("#sohamSignImg");
-  if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign1.png";
+  const clone1 = page1Frame.cloneNode(true);
+  const bgImg1 = clone1.querySelector("#letterpadBgImg");
+  if (bgImg1) bgImg1.src = basePath + "mushroom/PGF latter pad.jpg";
+  const sohamImg1 = clone1.querySelector("#sohamSignImg");
+  if (sohamImg1) sohamImg1.src = basePath + "mushroom/soham sign1.png";
+  const jeetImg1 = clone1.querySelector("#jeetSignImg");
+  if (jeetImg1) jeetImg1.src = basePath + "mushroom/jeet sign1.png";
 
-  const jeetImg = clone.querySelector("#jeetSignImg");
-  if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign1.png";
+  let page2HTML = "";
+  if (isTwoPages) {
+    const clone2 = page2Frame.cloneNode(true);
+    clone2.style.display = "block";
+    const bgImg2 = clone2.querySelector("#letterpadBgImg2");
+    if (bgImg2) bgImg2.src = basePath + "mushroom/PGF latter pad.jpg";
+    const sohamImg2 = clone2.querySelector("#sohamSignImg2");
+    if (sohamImg2) sohamImg2.src = basePath + "mushroom/soham sign1.png";
+    const jeetImg2 = clone2.querySelector("#jeetSignImg2");
+    if (jeetImg2) jeetImg2.src = basePath + "mushroom/jeet sign1.png";
+    page2HTML = clone2.outerHTML;
+  }
 
   const printWindow = window.open('', '_blank');
   printWindow.document.write(`
@@ -8067,10 +8112,8 @@ function printDirectPdfLetter() {
         }
         html, body {
           width: 210mm;
-          height: 297mm;
           margin: 0 !important;
           padding: 0 !important;
-          overflow: hidden !important;
           background: #fff;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
@@ -8084,6 +8127,12 @@ function printDirectPdfLetter() {
           overflow: hidden !important;
           box-shadow: none !important;
           margin: 0 !important;
+          page-break-after: always;
+          break-after: page;
+        }
+        .interactive-pdf-page:last-child {
+          page-break-after: auto;
+          break-after: auto;
         }
         .pdf-bg-sheet {
           position: absolute !important;
@@ -8105,6 +8154,17 @@ function printDirectPdfLetter() {
           flex-direction: column !important;
           overflow: hidden !important;
         }
+        .pdf-write-canvas-page2 {
+          position: relative !important;
+          z-index: 2 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          padding: 41mm 16mm 58mm 16mm !important;
+          box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+        }
         .pdf-canvas-date {
           text-align: right !important;
           font-family: Arial, sans-serif !important;
@@ -8113,31 +8173,30 @@ function printDirectPdfLetter() {
           color: #111 !important;
           margin-bottom: 12px !important;
         }
-        .pdf-canvas-text {
+        .pdf-canvas-text, .pdf-canvas-text-page2 {
           font-family: Arial, Helvetica, sans-serif !important;
           font-size: 14.5px !important;
-          line-height: 1.75 !important;
+          line-height: 1.72 !important;
           color: #0f172a !important;
           white-space: pre-wrap !important;
           text-align: justify !important;
           overflow: hidden !important;
         }
         .pdf-signatures-overlay {
-  position: absolute !important;
-  bottom: 40.8mm !important;
-  left: 0 !important;
-  width: 210mm !important;
-  display: flex !important;
-  justify-content: space-between !important;
-  padding: 0 13mm !important;
-  box-sizing: border-box !important;
-  z-index: 3 !important;
-}
+          position: absolute !important;
+          bottom: 40.8mm !important;
+          left: 0 !important;
+          width: 210mm !important;
+          justify-content: space-between !important;
+          padding: 0 13mm !important;
+          box-sizing: border-box !important;
+          z-index: 3 !important;
+        }
         .pdf-sign-box-left, .pdf-sign-box-right {
           width: 62mm !important;
           height: 20mm !important;
           display: flex !important;
-          align-items: flex-end !important; /* center ki jagah flex-end */
+          align-items: flex-end !important;
           justify-content: center !important;
         }
         .pdf-sign-box-left img, .pdf-sign-box-right img {
@@ -8149,12 +8208,13 @@ function printDirectPdfLetter() {
       </style>
     </head>
     <body>
-      ${clone.outerHTML}
+      ${clone1.outerHTML}
+      ${page2HTML}
       <script>
         window.onload = function() {
           setTimeout(function() { 
             window.print(); 
-          }, 350);
+          }, 400);
         };
       <\/script>
     </body>

@@ -8166,26 +8166,27 @@ function printDirectPdfLetter() {
           background: #ffffff !important;
           z-index: 2 !important;
         }
-        .pdf-write-canvas {
+      .pdf-write-canvas {
           position: relative !important;
           z-index: 3 !important;
           width: 210mm !important;
           height: 297mm !important;
-          padding: 52mm 16mm 48mm 16mm !important;
+          padding: 53mm 16mm 48mm 16mm !important;
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;
         }
-        /* Page 1: Neeche sirf 3 line (~18mm) space chhod kar 38 lines fit hongi */
+        /* Page 1 (2-Page Mode): Upar screenshot jitni hi 53mm space rahegi, neeche 3 line (~17mm) chhod kar */
         .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-          padding: 51mm 16mm 18mm 16mm !important;
+          padding: 53mm 16mm 17mm 16mm !important;
         }
+        /* Page 2: Upar extra space nahi rahegi, bilkul top (10mm) se start hoga */
         .pdf-write-canvas-page2 {
           position: relative !important;
           z-index: 3 !important;
           width: 210mm !important;
           height: 297mm !important;
-          padding: 16mm 16mm 60mm 16mm !important;
+          padding: 10mm 16mm 60mm 16mm !important;
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;

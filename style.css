@@ -1422,19 +1422,10 @@ body.admin-mode-active .container {
 }
 
 /* =========================================================
-   PAGE 1 & PAGE 2 HEADER/FOOTER MASKING (2-PAGE MODE)
+   PAGE 1 & PAGE 2 EXACT SPACING (SCREENSHOT MATCHED)
    ========================================================= */
 
-/* Page 1: Jab 2 pages hon to bottom ke signature lines aur naam hide karne ke liye */
-/* =========================================================
-   PAGE 1 & PAGE 2 COMPLETE FOOTER / HEADER MASKING + 34 & 29 LINES
-   ========================================================= */
-
-/* =========================================================
-   PAGE 1: NICHE 3 LINE KI SPACE CHHOD KAR POORA FILL (38 LINES)
-   ========================================================= */
-
-/* Page 1: Bottom signature + green wave hide (sirf 3 line margin ke niche) */
+/* Page 1: Bottom ka poora footer (Signatures + Green Wave) hide karega */
 .hide-bottom-sign-area::after {
   content: '';
   position: absolute;
@@ -1447,38 +1438,38 @@ body.admin-mode-active .container {
   pointer-events: none;
 }
 
-/* Page 1 Writing Area: Upar header ke niche se neeche sirf 3 line (~68px) space chhod kar */
+/* Page 1 Writing Area: Upar screenshot jitni hi space (200px) rahegi, aur neeche 3 line (~65px) chhod kar 38 lines fit hongi */
 .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-  padding: 195px 58px 68px 58px !important;
+  padding: 200px 58px 65px 58px !important;
 }
 
 .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
   font-size: 14.5px !important;
-  line-height: 22px !important; /* 38 lines x 22px = 836px (neeche sirf 3 line space bachegi, koi letter nahi katega) */
-  max-height: 840px !important;
+  line-height: 21.8px !important; /* 38 lines x 21.8px = 828px */
+  max-height: 835px !important;
   overflow: visible !important;
 }
 
-/* Page 2: Top Header Hide */
+/* Page 2: Top Header poori tarah hide */
 .hide-top-header-area::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 185px;
+  height: 190px;
   background: #ffffff;
   z-index: 2;
   pointer-events: none;
 }
 
-/* Page 2 Writing Area: Upar se start + 29 Lines */
+/* Page 2 Writing Area: Upar space nahi rahegi, bilkul top (35px) se start hoga */
 .pdf-write-canvas-page2 {
   position: relative;
   z-index: 3;
   width: 794px;
   height: 1123px;
-  padding: 60px 58px 230px 58px !important;
+  padding: 35px 58px 230px 58px !important;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1488,8 +1479,8 @@ body.admin-mode-active .container {
 .pdf-canvas-text-page2 {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 14.5px;
-  line-height: 27.5px; /* 29 lines x 27.5px = 797.5px */
-  max-height: 805px;
+  line-height: 25px;
+  max-height: 830px;
   color: #0f172a;
   white-space: pre-wrap;
   text-align: justify;

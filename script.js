@@ -8019,12 +8019,11 @@ function syncPdfText() {
     dispDate.textContent = dateVal ? `Date: ${new Date(dateVal).toLocaleDateString('en-IN')}` : "";
   }
 
-  // 76 chars per line matches exact width of 794px A4 page with 58px padding
   let visualLines = wrapTextIntoVisualLines(contentVal, 76);
 
-  // Page 1 = 38 Lines (leaves exact 3 lines bottom margin) + Page 2 = 29 Lines = 67 Lines total
-  const P1_LIMIT = 38;
-  const MAX_TOTAL_LINES = 67;
+  // Page 1 = 34 Lines + Page 2 = 29 Lines = 63 Lines total
+  const P1_LIMIT = 34;
+  const MAX_TOTAL_LINES = 63;
 
   if (visualLines.length > MAX_TOTAL_LINES) {
     alert(`⚠️ Maximum ${MAX_TOTAL_LINES} lines allowed hain (Page 1: ${P1_LIMIT} Lines + Page 2: 29 Lines)!`);
@@ -8040,9 +8039,9 @@ function syncPdfText() {
 
   if (badge) {
     badge.textContent = `Lines: ${totalLines} / ${MAX_TOTAL_LINES} Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
-    badge.style.color = totalLines >= 63 ? "#dc2626" : "#16a34a";
-    badge.style.background = totalLines >= 63 ? "#fef2f2" : "#f0fdf4";
-    badge.style.borderColor = totalLines >= 63 ? "#fca5a5" : "#bbf7d0";
+    badge.style.color = totalLines >= 60 ? "#dc2626" : "#16a34a";
+    badge.style.background = totalLines >= 60 ? "#fef2f2" : "#f0fdf4";
+    badge.style.borderColor = totalLines >= 60 ? "#fca5a5" : "#bbf7d0";
   }
 
   if (!isTwoPages) {
@@ -8055,7 +8054,7 @@ function syncPdfText() {
     if (page2Container) page2Container.style.display = "none";
     if (dispBodyP2) dispBodyP2.textContent = "";
   } else {
-    // --- 2 PAGE MODE (Page 1 = 38 Lines, Page 2 = 29 Lines) ---
+    // --- 2 PAGE MODE (Page 1 = 34 Lines, Page 2 = 29 Lines) ---
     const page1Lines = visualLines.slice(0, P1_LIMIT);
     const page2Lines = visualLines.slice(P1_LIMIT, MAX_TOTAL_LINES);
 
@@ -8071,194 +8070,6 @@ function syncPdfText() {
     }
   }
 }
-
-function printDirectPdfLetter() {
-  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-  const page1Frame = document.getElementById("printablePdfDocument");
-  const page2Frame = document.getElementById("printablePdfDocumentPage2");
-  if (!page1Frame) return;
-
-  const isTwoPages = page2Frame && page2Frame.style.display !== "none";
-
-  const clone1 = page1Frame.cloneNode(true);
-  const bgImg1 = clone1.querySelector("#letterpadBgImg");
-  if (bgImg1) bgImg1.src = basePath + "mushroom/PGF latter pad.jpg";
-  const sohamImg1 = clone1.querySelector("#sohamSignImg");
-  if (sohamImg1) sohamImg1.src = basePath + "mushroom/soham sign1.png";
-  const jeetImg1 = clone1.querySelector("#jeetSignImg");
-  if (jeetImg1) jeetImg1.src = basePath + "mushroom/jeet sign1.png";
-
-  let page2HTML = "";
-  if (isTwoPages) {
-    const clone2 = page2Frame.cloneNode(true);
-    clone2.style.display = "block";
-    const bgImg2 = clone2.querySelector("#letterpadBgImg2");
-    if (bgImg2) bgImg2.src = basePath + "mushroom/PGF latter pad.jpg";
-    const sohamImg2 = clone2.querySelector("#sohamSignImg2");
-    if (sohamImg2) sohamImg2.src = basePath + "mushroom/soham sign1.png";
-    const jeetImg2 = clone2.querySelector("#jeetSignImg2");
-    if (jeetImg2) jeetImg2.src = basePath + "mushroom/jeet sign1.png";
-    page2HTML = clone2.outerHTML;
-  }
-
-  const printWindow = window.open('', '_blank');
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Pure Grow Farm - Official Letter</title>
-      <style>
-        @page { 
-          size: A4 portrait; 
-          margin: 0; 
-        }
-        html, body {
-          width: 210mm;
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #fff;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        .interactive-pdf-page {
-          position: relative !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          max-width: 210mm !important;
-          max-height: 297mm !important;
-          overflow: hidden !important;
-          box-shadow: none !important;
-          margin: 0 !important;
-          page-break-after: always;
-          break-after: page;
-        }
-        .interactive-pdf-page:last-child {
-          page-break-after: auto;
-          break-after: auto;
-        }
-        .pdf-bg-sheet {
-          position: absolute !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          object-fit: fill !important;
-          z-index: 1 !important;
-        }
-        .hide-bottom-sign-area::after {
-          content: '' !important;
-          position: absolute !important;
-          bottom: 0 !important;
-          left: 0 !important;
-          width: 210mm !important;
-          height: 52mm !important;
-          background: #ffffff !important;
-          z-index: 2 !important;
-        }
-        .hide-top-header-area::before {
-          content: '' !important;
-          position: absolute !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: 210mm !important;
-          height: 49mm !important;
-          background: #ffffff !important;
-          z-index: 2 !important;
-        }
-      .pdf-write-canvas {
-          position: relative !important;
-          z-index: 3 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          padding: 53mm 16mm 48mm 16mm !important;
-          box-sizing: border-box !important;
-          display: flex !important;
-          flex-direction: column !important;
-        }
-        /* Page 1 (2-Page Mode): Upar screenshot jitni hi 53mm space rahegi, neeche 3 line (~17mm) chhod kar */
-        .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-          padding: 53mm 16mm 17mm 16mm !important;
-        }
-        /* Page 2: Upar extra space nahi rahegi, bilkul top (10mm) se start hoga */
-        .pdf-write-canvas-page2 {
-          position: relative !important;
-          z-index: 3 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          padding: 10mm 16mm 60mm 16mm !important;
-          box-sizing: border-box !important;
-          display: flex !important;
-          flex-direction: column !important;
-        }
-        .pdf-canvas-date {
-          text-align: right !important;
-          font-family: Arial, sans-serif !important;
-          font-size: 13.5px !important;
-          font-weight: bold !important;
-          color: #111 !important;
-          margin-bottom: 10px !important;
-        }
-        .pdf-canvas-text {
-          font-family: Arial, Helvetica, sans-serif !important;
-          font-size: 14.5px !important;
-          line-height: 1.75 !important;
-          color: #0f172a !important;
-          white-space: pre-wrap !important;
-          text-align: justify !important;
-        }
-        .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
-          line-height: 1.51 !important;
-        }
-        .pdf-canvas-text-page2 {
-          font-family: Arial, Helvetica, sans-serif !important;
-          font-size: 14.5px !important;
-          line-height: 1.88 !important;
-          color: #0f172a !important;
-          white-space: pre-wrap !important;
-          text-align: justify !important;
-        }
-        .pdf-signatures-overlay {
-          position: absolute !important;
-          bottom: 40.8mm !important;
-          left: 0 !important;
-          width: 210mm !important;
-          justify-content: space-between !important;
-          padding: 0 13mm !important;
-          box-sizing: border-box !important;
-          z-index: 4 !important;
-        }
-        .pdf-sign-box-left, .pdf-sign-box-right {
-          width: 62mm !important;
-          height: 20mm !important;
-          display: flex !important;
-          align-items: flex-end !important;
-          justify-content: center !important;
-        }
-        .pdf-sign-box-left img, .pdf-sign-box-right img {
-          max-width: 52mm !important;
-          max-height: 20mm !important;
-          object-fit: contain !important;
-          mix-blend-mode: multiply !important;
-        }
-      </style>
-    </head>
-    <body>
-      ${clone1.outerHTML}
-      ${page2HTML}
-      <script>
-        window.onload = function() {
-          setTimeout(function() { 
-            window.print(); 
-          }, 400);
-        };
-      <\/script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
-}
-
 
 document.addEventListener("DOMContentLoaded", () => {
   initPdfLetterpad();

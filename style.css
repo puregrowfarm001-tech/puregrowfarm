@@ -1438,14 +1438,14 @@ body.admin-mode-active .container {
   pointer-events: none;
 }
 
-/* Page 1 Writing Area: Upar screenshot jitni hi space (200px) rahegi, aur neeche 3 line (~65px) chhod kar 38 lines fit hongi */
+/* Page 1 Writing Area: Upar header space same (200px) aur neeche 3 line space chhod kar 34 lines */
 .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
   padding: 200px 58px 65px 58px !important;
 }
 
 .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
   font-size: 14.5px !important;
-  line-height: 21.8px !important; /* 38 lines x 21.8px = 828px */
+  line-height: 24.4px !important; /* 34 lines x 24.4px = 829.6px exact fit */
   max-height: 835px !important;
   overflow: visible !important;
 }

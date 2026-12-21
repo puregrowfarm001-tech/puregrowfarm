@@ -8021,10 +8021,10 @@ function syncPdfText() {
 
   let visualLines = wrapTextIntoVisualLines(contentVal, 75);
 
-  // Max limit: Page 1 (24 lines) + Page 2 (30 lines) = 54 lines total
-  if (visualLines.length > 54) {
-    alert("⚠️ Maximum 54 lines allowed hain (Page 1: 24 Lines + Page 2: 30 Lines)!");
-    while (wrapTextIntoVisualLines(contentVal, 75).length > 54 && contentVal.length > 0) {
+  // Max limit: Page 1 (34 lines) + Page 2 (29 lines) = 63 lines total
+  if (visualLines.length > 63) {
+    alert("⚠️ Maximum 63 lines allowed hain (Page 1: 34 Lines + Page 2: 29 Lines)!");
+    while (wrapTextIntoVisualLines(contentVal, 75).length > 63 && contentVal.length > 0) {
       contentVal = contentVal.slice(0, -1);
     }
     contentInput.value = contentVal;
@@ -8032,17 +8032,18 @@ function syncPdfText() {
   }
 
   const totalLines = visualLines.length;
+  // 1 Page mode mein signature niche rehta hai isliye max 24 lines; 24 se zyada hote hi Page 1 mein 34 lines aayengi
   const isTwoPages = totalLines > 24;
 
   if (badge) {
-    badge.textContent = `Lines: ${totalLines} / 54 Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
-    badge.style.color = totalLines >= 50 ? "#dc2626" : "#16a34a";
-    badge.style.background = totalLines >= 50 ? "#fef2f2" : "#f0fdf4";
-    badge.style.borderColor = totalLines >= 50 ? "#fca5a5" : "#bbf7d0";
+    badge.textContent = `Lines: ${totalLines} / 63 Lines (${isTwoPages ? '2 Pages: P1=34, P2=29' : '1 Page'})`;
+    badge.style.color = totalLines >= 60 ? "#dc2626" : "#16a34a";
+    badge.style.background = totalLines >= 60 ? "#fef2f2" : "#f0fdf4";
+    badge.style.borderColor = totalLines >= 60 ? "#fca5a5" : "#bbf7d0";
   }
 
   if (!isTwoPages) {
-    // --- 1 PAGE MODE ---
+    // --- 1 PAGE MODE (<= 24 Lines with Bottom Signature & Wave) ---
     if (dispBodyP1) {
       dispBodyP1.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
     }
@@ -8051,21 +8052,21 @@ function syncPdfText() {
     if (page2Container) page2Container.style.display = "none";
     if (dispBodyP2) dispBodyP2.textContent = "";
   } else {
-    // --- 2 PAGE MODE ---
-    const page1Lines = visualLines.slice(0, 24);
-    const page2Lines = visualLines.slice(24, 54);
+    // --- 2 PAGE MODE (Page 1 = 34 Lines, Page 2 = 29 Lines) ---
+    const page1Lines = visualLines.slice(0, 34);
+    const page2Lines = visualLines.slice(34, 63);
 
     if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
     if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
 
-    // Page 1 bottom signature lines & names hide karein
+    // Page 1 bottom ka poora footer (Signatures + Green Wave + Mushrooms) hide karein
     if (page1Container) page1Container.classList.add("hide-bottom-sign-area");
     if (page1Sign) page1Sign.style.display = "none";
 
-    // Page 2 show karein (top header hidden, bottom signature visible)
+    // Page 2 show karein (top header hidden, bottom signature + green wave visible)
     if (page2Container) {
       page2Container.classList.add("hide-top-header-area");
-      page2Container.style.display = "block";
+      page2Container.style.display = page2Lines.length > 0 ? "block" : "none";
     }
   }
 }
@@ -8144,14 +8145,14 @@ function printDirectPdfLetter() {
           object-fit: fill !important;
           z-index: 1 !important;
         }
-        /* Print me Page 1 bottom signatures hide */
+        /* Print me Page 1 bottom ka poora footer (Signatures + Green Wave + Mushrooms) hide */
         .hide-bottom-sign-area::after {
           content: '' !important;
           position: absolute !important;
-          bottom: 17mm !important;
+          bottom: 0 !important;
           left: 0 !important;
           width: 210mm !important;
-          height: 31mm !important;
+          height: 52mm !important;
           background: #ffffff !important;
           z-index: 2 !important;
         }
@@ -8171,18 +8172,21 @@ function printDirectPdfLetter() {
           z-index: 3 !important;
           width: 210mm !important;
           height: 297mm !important;
-          padding: 52mm 16mm 35mm 16mm !important;
+          padding: 52mm 16mm 48mm 16mm !important;
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;
           overflow: hidden !important;
+        }
+        .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
+          padding: 51mm 16mm 26mm 16mm !important;
         }
         .pdf-write-canvas-page2 {
           position: relative !important;
           z-index: 3 !important;
           width: 210mm !important;
           height: 297mm !important;
-          padding: 16mm 16mm 58mm 16mm !important;
+          padding: 16mm 16mm 60mm 16mm !important;
           box-sizing: border-box !important;
           display: flex !important;
           flex-direction: column !important;
@@ -8194,12 +8198,24 @@ function printDirectPdfLetter() {
           font-size: 13.5px !important;
           font-weight: bold !important;
           color: #111 !important;
-          margin-bottom: 12px !important;
+          margin-bottom: 10px !important;
         }
-        .pdf-canvas-text, .pdf-canvas-text-page2 {
+        .pdf-canvas-text {
           font-family: Arial, Helvetica, sans-serif !important;
           font-size: 14.5px !important;
-          line-height: 1.78 !important;
+          line-height: 1.75 !important;
+          color: #0f172a !important;
+          white-space: pre-wrap !important;
+          text-align: justify !important;
+          overflow: hidden !important;
+        }
+        .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
+          line-height: 1.56 !important;
+        }
+        .pdf-canvas-text-page2 {
+          font-family: Arial, Helvetica, sans-serif !important;
+          font-size: 14.5px !important;
+          line-height: 1.88 !important;
           color: #0f172a !important;
           white-space: pre-wrap !important;
           text-align: justify !important;

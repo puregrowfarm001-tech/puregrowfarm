@@ -6629,6 +6629,7 @@ let activeStudentBatch = null;
 let activeFarmerBatch = null;
 
 // 1. Supabase se batches fetch karein
+// 1. Supabase se batches fetch karein (Latest Batch First)
 async function loadTrainingBatchesFromCloud() {
   if (!_supabase) return;
   try {
@@ -6637,16 +6638,46 @@ async function loadTrainingBatchesFromCloud() {
       .select('*');
 
     if (!error && data) {
-      // Latest batch ko sabse upar rakhne ke liye ID/timestamp se sort karein
-      allTrainingBatches = data.sort((a, b) => {
-        const numA = parseInt((a.id || "").replace(/\D/g, "")) || 0;
-        const numB = parseInt((b.id || "").replace(/\D/g, "")) || 0;
-        return numB - numA;
-      });
-      
-      // Sirf sabse naya (latest) batch hi active rahega
-      activeStudentBatch = allTrainingBatches.find(b => b.type === 'Student') || null;
-      activeFarmerBatch = allTrainingBatches.find(b => b.type === 'Farmer') || null;
+      // Helper: created_at ya reg_open se exact timestamp nikalna
+      const getBatchSortTime = (b) => {
+        if (b.created_at) {
+          const str = String(b.created_at).replace(/,/g, '').trim();
+          const parts = str.split(' ');
+          if (parts[0] && parts[0].includes('/')) {
+            const [d, m, y] = parts[0].split('/');
+            const fullYear = y.length === 2 ? '20' + y : y;
+            let timeStr = parts[1] || '00:00:00';
+            if (parts[2]) {
+              let [hr, min, sec] = timeStr.split(':').map(Number);
+              if (parts[2].toLowerCase().includes('pm') && hr < 12) hr += 12;
+              if (parts[2].toLowerCase().includes('am') && hr === 12) hr = 0;
+              timeStr = `${String(hr).padStart(2, '0')}:${String(min || 0).padStart(2, '0')}:${String(sec || 0).padStart(2, '0')}`;
+            }
+            const parsed = new Date(`${fullYear}-${m.padStart(2, '0')}-${d.padStart(2, '0')}T${timeStr}`).getTime();
+            if (!isNaN(parsed)) return parsed;
+          }
+        }
+        const openMs = new Date(b.reg_open || 0).getTime();
+        return isNaN(openMs) ? 0 : openMs;
+      };
+
+      // Sabse naya batch sabse upar sort karein
+      allTrainingBatches = data.sort((a, b) => getBatchSortTime(b) - getBatchSortTime(a));
+
+      const now = Date.now();
+      const stuBatches = allTrainingBatches.filter(b => b.type === 'Student');
+      const farBatches = allTrainingBatches.filter(b => b.type === 'Farmer');
+
+      // Priority: Jo batch abhi Open ya Upcoming hai pehle wo dikhega, warna sabse latest batch
+      activeStudentBatch =
+        stuBatches.find(b => new Date(b.reg_close).getTime() >= now) ||
+        stuBatches[0] ||
+        null;
+
+      activeFarmerBatch =
+        farBatches.find(b => new Date(b.reg_close).getTime() >= now) ||
+        farBatches[0] ||
+        null;
 
       renderBatchHistoryTables();
       applyCurrentBatchToForms();
@@ -6655,7 +6686,6 @@ async function loadTrainingBatchesFromCloud() {
     console.error("Batch fetch error:", err);
   }
 }
-
 // 2. Admin se naya batch create aur save karna
 async function saveNewBatchAdmin(e, batchType) {
   e.preventDefault();
@@ -6679,7 +6709,7 @@ async function saveNewBatchAdmin(e, batchType) {
   const totalFee = baseFee + taxLogistics + lateFee;
 
   let payload = {
-    id: (batchType === 'Student' ? "STU-BATCH-" : "FAR-BATCH-") + Date.now().toString().slice(-5),
+    id: (batchType === 'Student' ? "STU-BATCH-" : "FAR-BATCH-") + Date.now(), // 👈 .slice(-5) hata dein taaki full timestamp rahe
     type: batchType,
     created_at: timestampStr,
     base_fee: baseFee,

@@ -8021,10 +8021,10 @@ function syncPdfText() {
 
   let visualLines = wrapTextIntoVisualLines(contentVal, 75);
 
-  // Max limit: Page 1 (34 lines) + Page 2 (29 lines) = 63 lines total
-  if (visualLines.length > 63) {
-    alert("⚠️ Maximum 63 lines allowed hain (Page 1: 34 Lines + Page 2: 29 Lines)!");
-    while (wrapTextIntoVisualLines(contentVal, 75).length > 63 && contentVal.length > 0) {
+  // Max limit: Page 1 (40 lines) + Page 2 (29 lines) = 69 lines total
+  if (visualLines.length > 69) {
+    alert("⚠️ Maximum 69 lines allowed hain (Page 1: 40 Lines + Page 2: 29 Lines)!");
+    while (wrapTextIntoVisualLines(contentVal, 75).length > 69 && contentVal.length > 0) {
       contentVal = contentVal.slice(0, -1);
     }
     contentInput.value = contentVal;
@@ -8032,14 +8032,14 @@ function syncPdfText() {
   }
 
   const totalLines = visualLines.length;
-  // 1 Page mode mein signature niche rehta hai isliye max 24 lines; 24 se zyada hote hi Page 1 mein 34 lines aayengi
+  // 24 lines tak 1 page (signature ke saath); 24 se zyada hote hi Page 1 mein 40 lines + Page 2 mein 29 lines
   const isTwoPages = totalLines > 24;
 
   if (badge) {
-    badge.textContent = `Lines: ${totalLines} / 63 Lines (${isTwoPages ? '2 Pages: P1=34, P2=29' : '1 Page'})`;
-    badge.style.color = totalLines >= 60 ? "#dc2626" : "#16a34a";
-    badge.style.background = totalLines >= 60 ? "#fef2f2" : "#f0fdf4";
-    badge.style.borderColor = totalLines >= 60 ? "#fca5a5" : "#bbf7d0";
+    badge.textContent = `Lines: ${totalLines} / 69 Lines (${isTwoPages ? '2 Pages: P1=40, P2=29' : '1 Page'})`;
+    badge.style.color = totalLines >= 65 ? "#dc2626" : "#16a34a";
+    badge.style.background = totalLines >= 65 ? "#fef2f2" : "#f0fdf4";
+    badge.style.borderColor = totalLines >= 65 ? "#fca5a5" : "#bbf7d0";
   }
 
   if (!isTwoPages) {
@@ -8052,9 +8052,9 @@ function syncPdfText() {
     if (page2Container) page2Container.style.display = "none";
     if (dispBodyP2) dispBodyP2.textContent = "";
   } else {
-    // --- 2 PAGE MODE (Page 1 = 34 Lines, Page 2 = 29 Lines) ---
-    const page1Lines = visualLines.slice(0, 34);
-    const page2Lines = visualLines.slice(34, 63);
+    // --- 2 PAGE MODE (Page 1 = 40 Lines, Page 2 = 29 Lines) ---
+    const page1Lines = visualLines.slice(0, 40);
+    const page2Lines = visualLines.slice(40, 69);
 
     if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
     if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
@@ -8178,8 +8178,9 @@ function printDirectPdfLetter() {
           flex-direction: column !important;
           overflow: hidden !important;
         }
+        /* Print me Page 1 ke andar 40 lines cleanly fit karne ke liye */
         .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-          padding: 51mm 16mm 26mm 16mm !important;
+          padding: 50mm 16mm 12mm 16mm !important;
         }
         .pdf-write-canvas-page2 {
           position: relative !important;
@@ -8198,7 +8199,7 @@ function printDirectPdfLetter() {
           font-size: 13.5px !important;
           font-weight: bold !important;
           color: #111 !important;
-          margin-bottom: 10px !important;
+          margin-bottom: 8px !important;
         }
         .pdf-canvas-text {
           font-family: Arial, Helvetica, sans-serif !important;
@@ -8210,7 +8211,7 @@ function printDirectPdfLetter() {
           overflow: hidden !important;
         }
         .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
-          line-height: 1.56 !important;
+          line-height: 1.44 !important;
         }
         .pdf-canvas-text-page2 {
           font-family: Arial, Helvetica, sans-serif !important;
@@ -8262,159 +8263,7 @@ function printDirectPdfLetter() {
   printWindow.document.close();
 }
 
-function printDirectPdfLetter() {
-  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-  const page1Frame = document.getElementById("printablePdfDocument");
-  const page2Frame = document.getElementById("printablePdfDocumentPage2");
-  if (!page1Frame) return;
 
-  const isTwoPages = page2Frame && page2Frame.style.display !== "none";
-
-  const clone1 = page1Frame.cloneNode(true);
-  const bgImg1 = clone1.querySelector("#letterpadBgImg");
-  if (bgImg1) bgImg1.src = basePath + "mushroom/PGF latter pad.jpg";
-  const sohamImg1 = clone1.querySelector("#sohamSignImg");
-  if (sohamImg1) sohamImg1.src = basePath + "mushroom/soham sign1.png";
-  const jeetImg1 = clone1.querySelector("#jeetSignImg");
-  if (jeetImg1) jeetImg1.src = basePath + "mushroom/jeet sign1.png";
-
-  let page2HTML = "";
-  if (isTwoPages) {
-    const clone2 = page2Frame.cloneNode(true);
-    clone2.style.display = "block";
-    const bgImg2 = clone2.querySelector("#letterpadBgImg2");
-    if (bgImg2) bgImg2.src = basePath + "mushroom/PGF latter pad.jpg";
-    const sohamImg2 = clone2.querySelector("#sohamSignImg2");
-    if (sohamImg2) sohamImg2.src = basePath + "mushroom/soham sign1.png";
-    const jeetImg2 = clone2.querySelector("#jeetSignImg2");
-    if (jeetImg2) jeetImg2.src = basePath + "mushroom/jeet sign1.png";
-    page2HTML = clone2.outerHTML;
-  }
-
-  const printWindow = window.open('', '_blank');
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Pure Grow Farm - Official Letter</title>
-      <style>
-        @page { 
-          size: A4 portrait; 
-          margin: 0; 
-        }
-        html, body {
-          width: 210mm;
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #fff;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        .interactive-pdf-page {
-          position: relative !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          max-width: 210mm !important;
-          max-height: 297mm !important;
-          overflow: hidden !important;
-          box-shadow: none !important;
-          margin: 0 !important;
-          page-break-after: always;
-          break-after: page;
-        }
-        .interactive-pdf-page:last-child {
-          page-break-after: auto;
-          break-after: auto;
-        }
-        .pdf-bg-sheet {
-          position: absolute !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          object-fit: fill !important;
-          z-index: 1 !important;
-        }
-        .pdf-write-canvas {
-          position: relative !important;
-          z-index: 2 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          padding: 52mm 16mm 48mm 16mm !important;
-          box-sizing: border-box !important;
-          display: flex !important;
-          flex-direction: column !important;
-          overflow: hidden !important;
-        }
-        .pdf-write-canvas-page2 {
-          position: relative !important;
-          z-index: 2 !important;
-          width: 210mm !important;
-          height: 297mm !important;
-          padding: 41mm 16mm 58mm 16mm !important;
-          box-sizing: border-box !important;
-          display: flex !important;
-          flex-direction: column !important;
-          overflow: hidden !important;
-        }
-        .pdf-canvas-date {
-          text-align: right !important;
-          font-family: Arial, sans-serif !important;
-          font-size: 13.5px !important;
-          font-weight: bold !important;
-          color: #111 !important;
-          margin-bottom: 12px !important;
-        }
-        .pdf-canvas-text, .pdf-canvas-text-page2 {
-          font-family: Arial, Helvetica, sans-serif !important;
-          font-size: 14.5px !important;
-          line-height: 1.72 !important;
-          color: #0f172a !important;
-          white-space: pre-wrap !important;
-          text-align: justify !important;
-          overflow: hidden !important;
-        }
-        .pdf-signatures-overlay {
-          position: absolute !important;
-          bottom: 40.8mm !important;
-          left: 0 !important;
-          width: 210mm !important;
-          justify-content: space-between !important;
-          padding: 0 13mm !important;
-          box-sizing: border-box !important;
-          z-index: 3 !important;
-        }
-        .pdf-sign-box-left, .pdf-sign-box-right {
-          width: 62mm !important;
-          height: 20mm !important;
-          display: flex !important;
-          align-items: flex-end !important;
-          justify-content: center !important;
-        }
-        .pdf-sign-box-left img, .pdf-sign-box-right img {
-          max-width: 52mm !important;
-          max-height: 20mm !important;
-          object-fit: contain !important;
-          mix-blend-mode: multiply !important;
-        }
-      </style>
-    </head>
-    <body>
-      ${clone1.outerHTML}
-      ${page2HTML}
-      <script>
-        window.onload = function() {
-          setTimeout(function() { 
-            window.print(); 
-          }, 400);
-        };
-      <\/script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
-}
 
 document.addEventListener("DOMContentLoaded", () => {
   initPdfLetterpad();

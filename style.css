@@ -1443,14 +1443,14 @@ body.admin-mode-active .container {
   pointer-events: none;
 }
 
-/* Page 1 Writing Area: 34 Lines fit karne ke liye */
+/* Page 1 Writing Area: 40 Lines fit karne ke liye */
 .interactive-pdf-page.hide-bottom-sign-area .pdf-write-canvas {
-  padding: 195px 58px 105px 58px !important;
+  padding: 192px 58px 45px 58px !important;
 }
 
 .interactive-pdf-page.hide-bottom-sign-area .pdf-canvas-text {
-  line-height: 22.5px !important; /* 34 lines x 22.5px = 765px exact fit */
-  max-height: 775px !important;
+  line-height: 21px !important; /* 40 lines x 21px = 840px exact fit */
+  max-height: 850px !important;
 }
 
 /* Page 2: Top ka Pure Grow Farm Header poori tarah hide karne ke liye */

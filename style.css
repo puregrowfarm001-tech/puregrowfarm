@@ -1420,3 +1420,58 @@ body.admin-mode-active .container {
   overflow: hidden;
   word-wrap: break-word;
 }
+
+/* =========================================================
+   PAGE 1 & PAGE 2 HEADER/FOOTER MASKING (2-PAGE MODE)
+   ========================================================= */
+
+/* Page 1: Jab 2 pages hon to bottom ke signature lines aur naam hide karne ke liye */
+.hide-bottom-sign-area::after {
+  content: '';
+  position: absolute;
+  bottom: 65px; /* Green wave ke bilkul upar se */
+  left: 0;
+  width: 100%;
+  height: 115px; /* Signature lines + Soham/Jeet naam cover karega */
+  background: #ffffff;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Page 2: Top ka Pure Grow Farm Header hide karne ke liye */
+.hide-top-header-area::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 185px; /* Top logo aur header details cover karega */
+  background: #ffffff;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Page 2 ka text bilkul upar se (top: 60px) start hoga aur 30 lines fit hongi */
+.pdf-write-canvas-page2 {
+  position: relative;
+  z-index: 3;
+  width: 794px;
+  height: 1123px;
+  padding: 60px 58px 225px 58px !important;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pdf-canvas-text-page2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14.5px;
+  line-height: 27px; /* 30 lines x 27px = 810px exact fit */
+  max-height: 815px;
+  color: #0f172a;
+  white-space: pre-wrap;
+  text-align: justify;
+  overflow: hidden;
+  word-wrap: break-word;
+}

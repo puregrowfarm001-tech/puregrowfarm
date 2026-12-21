@@ -8007,11 +8007,12 @@ function syncPdfText() {
   const contentInput = document.getElementById("pdfInputContent");
   let contentVal = contentInput ? contentInput.value : "";
 
+  const page1Container = document.getElementById("printablePdfDocument");
+  const page2Container = document.getElementById("printablePdfDocumentPage2");
   const dispDate = document.getElementById("pdfLiveDate");
   const dispBodyP1 = document.getElementById("pdfLiveBody");
   const dispBodyP2 = document.getElementById("pdfLiveBodyPage2");
   const page1Sign = document.getElementById("page1SignaturesOverlay");
-  const page2Container = document.getElementById("printablePdfDocumentPage2");
   const badge = document.getElementById("a4CapacityBadge");
 
   if (dispDate) {
@@ -8033,40 +8034,216 @@ function syncPdfText() {
   const totalLines = visualLines.length;
   const isTwoPages = totalLines > 24;
 
-  // Badge update
   if (badge) {
     badge.textContent = `Lines: ${totalLines} / 54 Lines (${isTwoPages ? '2 Pages' : '1 Page'})`;
-    if (totalLines >= 50) {
-      badge.style.color = "#dc2626";
-      badge.style.background = "#fef2f2";
-      badge.style.borderColor = "#fca5a5";
-    } else {
-      badge.style.color = "#16a34a";
-      badge.style.background = "#f0fdf4";
-      badge.style.borderColor = "#bbf7d0";
-    }
+    badge.style.color = totalLines >= 50 ? "#dc2626" : "#16a34a";
+    badge.style.background = totalLines >= 50 ? "#fef2f2" : "#f0fdf4";
+    badge.style.borderColor = totalLines >= 50 ? "#fca5a5" : "#bbf7d0";
   }
 
   if (!isTwoPages) {
-    // --- SINGLE PAGE MODE (<= 24 Lines) ---
+    // --- 1 PAGE MODE ---
     if (dispBodyP1) {
       dispBodyP1.textContent = contentVal.trim() !== "" ? contentVal : "Yahan apna text likhein...";
     }
+    if (page1Container) page1Container.classList.remove("hide-bottom-sign-area");
     if (page1Sign) page1Sign.style.display = "flex";
     if (page2Container) page2Container.style.display = "none";
     if (dispBodyP2) dispBodyP2.textContent = "";
   } else {
-    // --- TWO PAGE MODE (> 24 Lines) ---
+    // --- 2 PAGE MODE ---
     const page1Lines = visualLines.slice(0, 24);
     const page2Lines = visualLines.slice(24, 54);
 
     if (dispBodyP1) dispBodyP1.textContent = page1Lines.join("\n");
     if (dispBodyP2) dispBodyP2.textContent = page2Lines.join("\n");
 
-    // Page 1 signature hide, Page 2 show with signature at bottom
+    // Page 1 bottom signature lines & names hide karein
+    if (page1Container) page1Container.classList.add("hide-bottom-sign-area");
     if (page1Sign) page1Sign.style.display = "none";
-    if (page2Container) page2Container.style.display = "block";
+
+    // Page 2 show karein (top header hidden, bottom signature visible)
+    if (page2Container) {
+      page2Container.classList.add("hide-top-header-area");
+      page2Container.style.display = "block";
+    }
   }
+}
+
+function printDirectPdfLetter() {
+  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+  const page1Frame = document.getElementById("printablePdfDocument");
+  const page2Frame = document.getElementById("printablePdfDocumentPage2");
+  if (!page1Frame) return;
+
+  const isTwoPages = page2Frame && page2Frame.style.display !== "none";
+
+  const clone1 = page1Frame.cloneNode(true);
+  const bgImg1 = clone1.querySelector("#letterpadBgImg");
+  if (bgImg1) bgImg1.src = basePath + "mushroom/PGF latter pad.jpg";
+  const sohamImg1 = clone1.querySelector("#sohamSignImg");
+  if (sohamImg1) sohamImg1.src = basePath + "mushroom/soham sign1.png";
+  const jeetImg1 = clone1.querySelector("#jeetSignImg");
+  if (jeetImg1) jeetImg1.src = basePath + "mushroom/jeet sign1.png";
+
+  let page2HTML = "";
+  if (isTwoPages) {
+    const clone2 = page2Frame.cloneNode(true);
+    clone2.style.display = "block";
+    const bgImg2 = clone2.querySelector("#letterpadBgImg2");
+    if (bgImg2) bgImg2.src = basePath + "mushroom/PGF latter pad.jpg";
+    const sohamImg2 = clone2.querySelector("#sohamSignImg2");
+    if (sohamImg2) sohamImg2.src = basePath + "mushroom/soham sign1.png";
+    const jeetImg2 = clone2.querySelector("#jeetSignImg2");
+    if (jeetImg2) jeetImg2.src = basePath + "mushroom/jeet sign1.png";
+    page2HTML = clone2.outerHTML;
+  }
+
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Pure Grow Farm - Official Letter</title>
+      <style>
+        @page { 
+          size: A4 portrait; 
+          margin: 0; 
+        }
+        html, body {
+          width: 210mm;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #fff;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .interactive-pdf-page {
+          position: relative !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          max-width: 210mm !important;
+          max-height: 297mm !important;
+          overflow: hidden !important;
+          box-shadow: none !important;
+          margin: 0 !important;
+          page-break-after: always;
+          break-after: page;
+        }
+        .interactive-pdf-page:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+        .pdf-bg-sheet {
+          position: absolute !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          object-fit: fill !important;
+          z-index: 1 !important;
+        }
+        /* Print me Page 1 bottom signatures hide */
+        .hide-bottom-sign-area::after {
+          content: '' !important;
+          position: absolute !important;
+          bottom: 17mm !important;
+          left: 0 !important;
+          width: 210mm !important;
+          height: 31mm !important;
+          background: #ffffff !important;
+          z-index: 2 !important;
+        }
+        /* Print me Page 2 top header hide */
+        .hide-top-header-area::before {
+          content: '' !important;
+          position: absolute !important;
+          top: 0 !important;
+          left: 0 !important;
+          width: 210mm !important;
+          height: 49mm !important;
+          background: #ffffff !important;
+          z-index: 2 !important;
+        }
+        .pdf-write-canvas {
+          position: relative !important;
+          z-index: 3 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          padding: 52mm 16mm 35mm 16mm !important;
+          box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+        }
+        .pdf-write-canvas-page2 {
+          position: relative !important;
+          z-index: 3 !important;
+          width: 210mm !important;
+          height: 297mm !important;
+          padding: 16mm 16mm 58mm 16mm !important;
+          box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+        }
+        .pdf-canvas-date {
+          text-align: right !important;
+          font-family: Arial, sans-serif !important;
+          font-size: 13.5px !important;
+          font-weight: bold !important;
+          color: #111 !important;
+          margin-bottom: 12px !important;
+        }
+        .pdf-canvas-text, .pdf-canvas-text-page2 {
+          font-family: Arial, Helvetica, sans-serif !important;
+          font-size: 14.5px !important;
+          line-height: 1.78 !important;
+          color: #0f172a !important;
+          white-space: pre-wrap !important;
+          text-align: justify !important;
+          overflow: hidden !important;
+        }
+        .pdf-signatures-overlay {
+          position: absolute !important;
+          bottom: 40.8mm !important;
+          left: 0 !important;
+          width: 210mm !important;
+          justify-content: space-between !important;
+          padding: 0 13mm !important;
+          box-sizing: border-box !important;
+          z-index: 4 !important;
+        }
+        .pdf-sign-box-left, .pdf-sign-box-right {
+          width: 62mm !important;
+          height: 20mm !important;
+          display: flex !important;
+          align-items: flex-end !important;
+          justify-content: center !important;
+        }
+        .pdf-sign-box-left img, .pdf-sign-box-right img {
+          max-width: 52mm !important;
+          max-height: 20mm !important;
+          object-fit: contain !important;
+          mix-blend-mode: multiply !important;
+        }
+      </style>
+    </head>
+    <body>
+      ${clone1.outerHTML}
+      ${page2HTML}
+      <script>
+        window.onload = function() {
+          setTimeout(function() { 
+            window.print(); 
+          }, 400);
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
 }
 
 function printDirectPdfLetter() {

@@ -4851,18 +4851,23 @@ if(document.getElementById("address")) {
 
 async function confirmOrder(e) {
   e.preventDefault();
-  
+
   const missingMsg = getOrderMissingFieldMessage();
   if (missingMsg) {
     alert("⚠️ " + missingMsg);
     return;
   }
+
+  if (!verifyUpiWithPopup('userUpiId', 'orderUpiFeedback')) {
+    return;
+  }
+
   const txnDisabled = document.getElementById("paymentId").disabled;
-if (txnDisabled || !document.getElementById("paymentMode").value) {
-  alert("⚠️ Kripya valid payment app se payment complete karke Transaction ID dalein!");
-  return;
-}
-  e.preventDefault();
+  if (txnDisabled || !document.getElementById("paymentMode").value) {
+    alert("⚠️ Kripya valid payment app se payment complete karke Transaction ID dalein!");
+    return;
+  }
+
   const bill = getTotals();
   const currentTimestamp = new Date().toLocaleDateString('en-IN') + " " + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
   const paymentDateStr = new Date().toLocaleDateString('en-IN');
@@ -4935,11 +4940,11 @@ if (txnDisabled || !document.getElementById("paymentMode").value) {
     });
 
     document.getElementById("invNum").textContent = data.order_id;
-    document.getElementById("invDate").textContent = new Date().toLocaleDateString('en-IN');
+    document.getElementById("invDate").textContent = paymentDateStr;
     document.getElementById("invClientName").textContent = data.name;
     document.getElementById("invClientEmail").textContent = "Email: " + data.email + " | Ph: " + data.phone;
     document.getElementById("invClientAddr").textContent = "Address: " + data.address + " | User UPI: " + data.user_upi_id;
-    
+
     document.getElementById("invoiceTableItemsBody").innerHTML = [...cart.values()].map(item => `
       <tr>
         <td style="padding:12px 14px; border-bottom:1px solid #e6e9ec; font-weight: 600;">${item.name} (${item.unit})</td>
@@ -4948,31 +4953,53 @@ if (txnDisabled || !document.getElementById("paymentMode").value) {
         <td style="padding:12px 14px; border-bottom:1px solid #e6e9ec; text-align:right; font-weight:600; color:var(--accent);">Rs ${item.price * item.qty}</td>
       </tr>
     `).join("");
-    
+
     document.getElementById("invSub").textContent = "Rs " + bill.subtotal;
     document.getElementById("invDelivery").textContent = "Rs " + bill.delivery;
     document.getElementById("invTotal").textContent = "Rs " + bill.total;
 
-    const waMessage = `NEW GOODS ORDER VERIFICATION FLOW:\n----------------------------------------\nInvoice Ref Code: ${data.order_id}\nClient Legal Name: ${data.name}\nClient UPI ID: ${data.user_upi_id}\nProducts Mapped: ${data.products}\nTotal Paid Amount: Rs ${data.total}\nPayment Method: ${data.payment_mode}\nTransaction Hash ID Code: ${data.txn_id}\nPayment Date: ${paymentDateStr}\n----------------------------------------`;
-    
-    alert("Order successfully synced to Cloud & Submitted!");
-    
-    setTimeout(() => {
-      window.open(`https://wa.me/${farmWhatsapp}?text=${encodeURIComponent(waMessage)}`, '_blank');
-    }, 300);
-    
+    const waMessage = 
+`*NEW PRODUCT ORDER - PURE GROW FARM*
+----------------------------------------
+🆔 *Order ID:* ${data.order_id}
+👤 *Customer Name:* ${data.name}
+📱 *Phone:* ${data.phone}
+✉️ *Email:* ${data.email}
+📍 *Address:* ${data.address}
+🍄 *Products:* ${data.products}
+💰 *Subtotal:* Rs ${bill.subtotal}
+🚚 *Delivery:* Rs ${bill.delivery}
+💵 *Grand Total:* Rs ${data.total}
+💳 *Payment App:* ${data.payment_mode}
+🧾 *UTR / Txn ID:* ${data.txn_id}
+📱 *Customer UPI:* ${data.user_upi_id}
+📅 *Date:* ${paymentDateStr}
+----------------------------------------`;
+
+    const waUrl = `https://wa.me/919067891039?text=${encodeURIComponent(waMessage)}`;
+
+    const waInvoiceBtn = document.getElementById("whatsappInvoice");
+    if (waInvoiceBtn) {
+      waInvoiceBtn.href = waUrl;
+    }
+
     document.getElementById("invoiceDialog").showModal();
-    
+
     cart.clear();
     renderCart();
     document.getElementById("orderForm").reset();
     checkUserSession();
+
+    const wpWin = window.open(waUrl, '_blank');
+    if (!wpWin) {
+      window.location.href = waUrl;
+    }
   } catch (err) {
     hidePgfLoader();
+    console.error("Order processing error:", err);
     alert("Order processing failed.");
   }
 }
-
 function closeInvoice() { document.getElementById("invoiceDialog").close(); }
 
 function showVisitForm(id) {
@@ -7067,6 +7094,45 @@ function applyCurrentBatchToForms() {
     enableFormRegistration(currentForm);
   }
 }
+
+// =========================================================
+// STRICT UPI ID VALIDATION WITH INSTANT POPUP ALERT
+// =========================================================
+function isValidUpiFormat(upi) {
+  // Real UPI format: kam se kam 3 chars + '@' + bank handle (kam se kam 2 letters, no spaces/dots at end)
+  const upiRegex = /^[a-zA-Z0-9._-]{3,}@[a-zA-Z]{2,}$/;
+  return upiRegex.test(upi.trim());
+}
+
+function verifyUpiWithPopup(inputId, feedbackId) {
+  const inputEl = document.getElementById(inputId);
+  const feedbackEl = document.getElementById(feedbackId);
+  if (!inputEl) return false;
+
+  const val = inputEl.value.trim();
+
+  if (val === "") {
+    if (feedbackEl) feedbackEl.textContent = "";
+    return false;
+  }
+
+  if (!isValidUpiFormat(val)) {
+    if (feedbackEl) {
+      feedbackEl.style.color = "#dc2626";
+      feedbackEl.textContent = "❌ Invalid UPI ID! Example: name@okhdfcbank, number@ybl, name@paytm";
+    }
+    alert("⚠️ Galat UPI ID!\n\nKripya apni sahi UPI ID dalein (Jaise: name@okaxis, 9067891039@ybl, name@paytm).\nIske bina payment aage nahi badhegi.");
+    inputEl.focus();
+    return false;
+  } else {
+    if (feedbackEl) {
+      feedbackEl.style.color = "#16a34a";
+      feedbackEl.textContent = "✅ Valid UPI ID verified!";
+    }
+    return true;
+  }
+}
+
 async function downloadPaymentQrImage(qrUrl, amount, mode = "UPI") {
   try {
     const img = new Image();
@@ -7363,42 +7429,45 @@ function handleOrderStepProgress() {
   const modeEl = document.getElementById("paymentMode");
   const txnEl = document.getElementById("paymentId");
   const btn = document.getElementById("confirmOrderBtn");
+  const feedbackEl = document.getElementById("orderUpiFeedback");
 
   const addressVal = addressEl ? addressEl.value.trim() : "";
   const upiVal = upiEl ? upiEl.value.trim() : "";
   const modeVal = modeEl ? modeEl.value : "";
   const txnVal = txnEl ? txnEl.value.trim() : "";
 
-  // Step 1 Check -> Unlock Step 2 (UPI)
   if (addressVal.length >= 5) {
     upiEl.disabled = false;
     upiEl.classList.remove("step-locked");
   } else {
-    upiEl.disabled = true;
-    upiEl.classList.add("step-locked");
-    modeEl.disabled = true;
-    modeEl.classList.add("step-locked");
-    txnEl.disabled = true;
-    txnEl.classList.add("step-locked");
+    upiEl.disabled = true; upiEl.classList.add("step-locked");
+    modeEl.disabled = true; modeEl.classList.add("step-locked");
+    txnEl.disabled = true; txnEl.classList.add("step-locked");
     if (btn) btn.disabled = true;
     return;
   }
 
-  // Step 2 Check -> Unlock Step 3 (Payment Mode)
-  if (upiVal.length >= 5 && upiVal.includes("@")) {
+  // Strict UPI Format Check
+  if (isValidUpiFormat(upiVal)) {
+    if (feedbackEl) {
+      feedbackEl.style.color = "#16a34a";
+      feedbackEl.textContent = "✅ Valid UPI ID";
+    }
     modeEl.disabled = false;
     modeEl.classList.remove("step-locked");
   } else {
-    modeEl.disabled = true;
-    modeEl.classList.add("step-locked");
-    txnEl.disabled = true;
-    txnEl.classList.add("step-locked");
+    if (feedbackEl && upiVal.length > 0) {
+      feedbackEl.style.color = "#dc2626";
+      feedbackEl.textContent = "❌ Sahi UPI ID dalein (e.g. name@ybl)";
+    } else if (feedbackEl) {
+      feedbackEl.textContent = "";
+    }
+    modeEl.disabled = true; modeEl.classList.add("step-locked");
+    txnEl.disabled = true; txnEl.classList.add("step-locked");
     if (btn) btn.disabled = true;
     return;
   }
 
-  // Step 3 (Payment Mode) select hone par app open hogi aur txn unlock hoga
-  // Step 4 Check -> Unlock Confirm Button
   if (modeVal && txnVal.length >= 6) {
     if (btn) btn.disabled = false;
   } else {

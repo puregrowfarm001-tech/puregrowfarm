@@ -501,7 +501,7 @@
   
   <!-- Step 2: Customer UPI ID -->
   <label style="font-size:12px; font-weight:bold;">UPI ID *</label>
-  <input type="text" id="userUpiId" class="step-locked" disabled placeholder="e.g. name@okhdfcbank" required oninput="handleOrderStepProgress()">
+  <input type="text" id="userUpiId" class="step-locked" disabled placeholder="e.g. name@okhdfcbank" required oninput="handleOrderStepProgress()" onblur="verifyUpiWithPopup('userUpiId', 'orderUpiFeedback')">
   <div id="orderUpiFeedback" style="font-size:11px; font-weight:600; margin-top:-6px;"></div>
 
   <!-- Step 3: Payment App -->
@@ -608,7 +608,7 @@
   
   <!-- Step 4: UPI ID -->
   <label style="font-size:12px; font-weight:bold;">UPI ID *</label>
-  <input type="text" id="suserUpi" class="step-locked" disabled placeholder="e.g. student@okaxis" required oninput="handleStudentStepProgress()">
+  <input type="text" id="suserUpi" class="step-locked" disabled placeholder="e.g. student@okaxis" required oninput="handleStudentStepProgress()" onblur="verifyUpiWithPopup('suserUpi', 'studentUpiFeedback')">
   <div id="studentUpiFeedback" style="font-size:11px; font-weight:600; margin-top:-6px;"></div>
 
   <!-- Step 5: Payment App -->
@@ -648,7 +648,7 @@
 
  <!-- Step 1: Farmer UPI ID -->
   <label style="font-size:12px; font-weight:bold;">UPI ID *</label>
-  <input type="text" id="fuserUpi" placeholder="e.g. farmer@ybl" required oninput="handleFarmerStepProgress()">
+  <input type="text" id="fuserUpi" placeholder="e.g. farmer@ybl" required oninput="handleFarmerStepProgress()" onblur="verifyUpiWithPopup('fuserUpi', 'farmerUpiFeedback')">
   <div id="farmerUpiFeedback" style="font-size:11px; font-weight:600; margin-top:-6px;"></div>
   
   <!-- Step 2: Payment App -->

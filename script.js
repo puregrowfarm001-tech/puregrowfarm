@@ -5157,6 +5157,25 @@ async function submitStudentVisit(e) {
     });
 
     alert("✅ Success! Aapka Student Internship Registration cloud database me save ho gaya hai.");
+    const waStudentMsg = 
+`*NEW STUDENT INTERNSHIP BOOKING - PURE GROW FARM*
+----------------------------------------
+🆔 *Booking ID:* ${data.booking_id}
+👤 *Student Name:* ${data.name}
+📱 *Phone:* ${data.phone}
+✉️ *Email:* ${data.email}
+🎓 *College:* ${data.college} (${data.course})
+🏷️ *Enrollment:* ${data.enrollment}
+📅 *Internship Dates:* ${data.start_date} to ${data.end_date}
+💰 *Paid Fee:* Rs ${data.fee}
+💳 *Payment Mode:* ${data.payment_mode}
+🧾 *UTR / Txn ID:* ${data.txn_id}
+📱 *Student UPI:* ${data.user_upi_id}
+----------------------------------------`;
+
+    setTimeout(() => {
+      window.open(`https://wa.me/919067891039?text=${encodeURIComponent(waStudentMsg)}`, '_blank');
+    }, 300);
     document.getElementById("studentForm").reset();
     document.getElementById("spayment").disabled = true;
     checkUserSession();
@@ -5242,6 +5261,23 @@ async function submitFarmerVisit(e) {
     });
 
     alert("✅ Success! Aapka Farmer Training Workshop booking cloud database me save ho gaya hai.");
+    const waFarmerMsg = 
+`*NEW FARMER TRAINING BOOKING - PURE GROW FARM*
+----------------------------------------
+🆔 *Booking ID:* ${data.booking_id}
+👨‍🌾 *Farmer Name:* ${data.name}
+📱 *Phone:* ${data.phone}
+✉️ *Email:* ${data.email}
+📅 *Training Date:* ${data.session_date}
+💰 *Paid Fee:* Rs ${data.fee}
+💳 *Payment Mode:* ${data.payment_mode}
+🧾 *UTR / Txn ID:* ${data.txn_id}
+📱 *Farmer UPI:* ${data.user_upi_id}
+----------------------------------------`;
+
+    setTimeout(() => {
+      window.open(`https://wa.me/919067891039?text=${encodeURIComponent(waFarmerMsg)}`, '_blank');
+    }, 300);
     document.getElementById("farmerForm").reset();
     document.getElementById("fpayment").disabled = true;
     checkUserSession();
@@ -6571,13 +6607,17 @@ async function loadTrainingBatchesFromCloud() {
   try {
     const { data, error } = await _supabase
       .from('pgf_training_batches')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*');
 
     if (!error && data) {
-      allTrainingBatches = data;
+      // Latest batch ko sabse upar rakhne ke liye ID/timestamp se sort karein
+      allTrainingBatches = data.sort((a, b) => {
+        const numA = parseInt((a.id || "").replace(/\D/g, "")) || 0;
+        const numB = parseInt((b.id || "").replace(/\D/g, "")) || 0;
+        return numB - numA;
+      });
       
-      // Sabse latest active batch find karein
+      // Sirf sabse naya (latest) batch hi active rahega
       activeStudentBatch = allTrainingBatches.find(b => b.type === 'Student') || null;
       activeFarmerBatch = allTrainingBatches.find(b => b.type === 'Farmer') || null;
 
@@ -6918,10 +6958,11 @@ function applyCurrentBatchToForms() {
   const rangeEl = document.getElementById("windowRangeText");
   const submitBtn = isStudent ? document.getElementById("studentSubmitBtn") : document.getElementById("farmerSubmitBtn");
   const currentForm = isStudent ? document.getElementById("studentForm") : document.getElementById("farmerForm");
+  const actionCard = document.getElementById("bookingClosedActionCard");
 
   if (!currentForm) return;
 
-  // 1. Batch create na hua ho to block karein
+  // 1. Agar Batch announce nahi hua hai (Screenshot jaisa exact message)
   if (!currentBatch) {
     if (timerBanner) { 
       timerBanner.style.background = "#fffbeb"; 
@@ -6936,54 +6977,56 @@ function applyCurrentBatchToForms() {
       countEl.style.color = "#92400e"; 
     }
     if (rangeEl) rangeEl.textContent = "Admin has not launched a batch yet.";
+    if (actionCard) actionCard.style.display = "none";
+
+    // Date aur Fees ko reset rakhein
+    if (isStudent) {
+      if (document.getElementById("sstart")) document.getElementById("sstart").value = "";
+      if (document.getElementById("send")) document.getElementById("send").value = "";
+      if (document.getElementById("dispStudentFee")) document.getElementById("dispStudentFee").textContent = "Rs 0";
+      if (document.getElementById("dispStudentTax")) document.getElementById("dispStudentTax").textContent = "Rs 0";
+      if (document.getElementById("dispStudentTotalFee")) document.getElementById("dispStudentTotalFee").textContent = "Rs 0";
+    } else {
+      if (document.getElementById("fdate")) document.getElementById("fdate").value = "";
+      if (document.getElementById("dispFarmerFee")) document.getElementById("dispFarmerFee").textContent = "Rs 0";
+      if (document.getElementById("dispFarmerTax")) document.getElementById("dispFarmerTax").textContent = "Rs 0";
+      if (document.getElementById("dispFarmerTotalFee")) document.getElementById("dispFarmerTotalFee").textContent = "Rs 0";
+    }
 
     disableFormRegistration(currentForm, submitBtn, "No batch available");
     return;
   }
 
-  // 2. Fees calculate karein
+  // 2. Fees aur Dates set karein
   const baseFee = Number(currentBatch.base_fee !== undefined ? currentBatch.base_fee : currentBatch.fee || 0);
   const taxLogistics = Number(currentBatch.tax_logistics || 0);
   const lateFee = Number(currentBatch.late_fee || 0);
   const grandTotal = baseFee + taxLogistics + lateFee;
 
-  // 3. Form me show karein aur Late fee ko check karein
   if (isStudent) {
     if (document.getElementById("sstart")) document.getElementById("sstart").value = currentBatch.start_date || "";
     if (document.getElementById("send")) document.getElementById("send").value = currentBatch.end_date || "";
     if (document.getElementById("dispStudentFee")) document.getElementById("dispStudentFee").textContent = `Rs ${baseFee}`;
     if (document.getElementById("dispStudentTax")) document.getElementById("dispStudentTax").textContent = `Rs ${taxLogistics}`;
-    
-    // 🛑 Conditional Late Fee Row (Agar lateFee > 0 ho tabhi show hoga)
     const lateRow = document.getElementById("rowStudentLateFee");
     if (lateRow) {
-      if (lateFee > 0) {
-        lateRow.style.display = "flex";
-        document.getElementById("dispStudentLateFee").textContent = `Rs ${lateFee}`;
-      } else {
-        lateRow.style.display = "none";
-      }
+      lateRow.style.display = lateFee > 0 ? "flex" : "none";
+      if (lateFee > 0) document.getElementById("dispStudentLateFee").textContent = `Rs ${lateFee}`;
     }
     if (document.getElementById("dispStudentTotalFee")) document.getElementById("dispStudentTotalFee").textContent = `Rs ${grandTotal}`;
   } else {
     if (document.getElementById("fdate")) document.getElementById("fdate").value = currentBatch.session_date || "";
     if (document.getElementById("dispFarmerFee")) document.getElementById("dispFarmerFee").textContent = `Rs ${baseFee}`;
     if (document.getElementById("dispFarmerTax")) document.getElementById("dispFarmerTax").textContent = `Rs ${taxLogistics}`;
-
-    // 🛑 Conditional Late Fee Row (Agar lateFee > 0 ho tabhi show hoga)
     const lateRow = document.getElementById("rowFarmerLateFee");
     if (lateRow) {
-      if (lateFee > 0) {
-        lateRow.style.display = "flex";
-        document.getElementById("dispFarmerLateFee").textContent = `Rs ${lateFee}`;
-      } else {
-        lateRow.style.display = "none";
-      }
+      lateRow.style.display = lateFee > 0 ? "flex" : "none";
+      if (lateFee > 0) document.getElementById("dispFarmerLateFee").textContent = `Rs ${lateFee}`;
     }
     if (document.getElementById("dispFarmerTotalFee")) document.getElementById("dispFarmerTotalFee").textContent = `Rs ${grandTotal}`;
   }
 
-  // Window Timer Countdown
+  // 3. Time Window Check (Open Time aur Close Time)
   const now = Date.now();
   const openTime = new Date(currentBatch.reg_open).getTime();
   const closeTime = new Date(currentBatch.reg_close).getTime();
@@ -6997,44 +7040,33 @@ function applyCurrentBatchToForms() {
     rangeEl.innerHTML = `Window: <strong>${fmt(currentBatch.reg_open)}</strong> till <strong>${fmt(currentBatch.reg_close)}</strong>`;
   }
 
+  // Case A: Abhi open time shuru nahi hua hai
   if (now < openTime) {
     const diff = openTime - now;
     if (timerBanner) { timerBanner.style.background = "#fffbeb"; timerBanner.style.borderColor = "#fde68a"; }
     if (labelEl) { labelEl.textContent = "⏳ Registration Opens In:"; labelEl.style.color = "#b45309"; }
     if (countEl) { countEl.textContent = getDurationString(diff); countEl.style.color = "#b45309"; }
-    disableFormRegistration(currentForm, submitBtn, "Registration will open soon.");
-    
-    // Upcoming hone par WhatsApp card hide rahega
-    const actionCard = document.getElementById("bookingClosedActionCard");
     if (actionCard) actionCard.style.display = "none";
+    disableFormRegistration(currentForm, submitBtn, "Registration not started yet");
   } 
+  // Case B: Time out ho chuka hai (Close time nikal gaya)
   else if (now > closeTime) {
     if (timerBanner) { timerBanner.style.background = "#fef2f2"; timerBanner.style.borderColor = "#fecaca"; }
     if (labelEl) { labelEl.textContent = "❌ Registration Window Closed:"; labelEl.style.color = "#dc2626"; }
-    if (countEl) { countEl.textContent = "Closed for this batch"; countEl.style.color = "#dc2626"; }
-    disableFormRegistration(currentForm, submitBtn, "Registration Closed");
-
-    // 👇 Closed hone par WhatsApp card screen par show hoga:
-    const actionCard = document.getElementById("bookingClosedActionCard");
-    if (actionCard) {
-      actionCard.style.display = "block";
-    }
+    if (countEl) { countEl.textContent = "Time Out! Registration Closed"; countEl.style.color = "#dc2626"; }
+    if (actionCard) actionCard.style.display = "block";
+    disableFormRegistration(currentForm, submitBtn, "Registration Closed (Time Out)");
   } 
+  // Case C: Abhi valid open time chal raha hai
   else {
     const diff = closeTime - now;
     if (timerBanner) { timerBanner.style.background = "#f0fdf4"; timerBanner.style.borderColor = "#bbf7d0"; }
     if (labelEl) { labelEl.textContent = "🟢 Registration Open! Closes In:"; labelEl.style.color = "#15803d"; }
     if (countEl) { countEl.textContent = getDurationString(diff); countEl.style.color = "#166534"; }
+    if (actionCard) actionCard.style.display = "none";
     enableFormRegistration(currentForm);
-
-    // 👇 Batch open hone par WhatsApp card wapas hide ho jayega:
-    const actionCard = document.getElementById("bookingClosedActionCard");
-    if (actionCard) {
-      actionCard.style.display = "none";
-    }
   }
-} 
-
+}
 async function downloadPaymentQrImage(qrUrl, amount, mode = "UPI") {
   try {
     const img = new Image();
@@ -7306,12 +7338,17 @@ function getDurationString(ms) {
 
 function disableFormRegistration(formEl, btnEl, reasonMsg) {
   if (!formEl) return;
-  const inputs = formEl.querySelectorAll("input:not([readonly]), select");
+  // Date fields aur user details ke saath baaki saare inputs aur dropdowns ko strictly lock karein
+  const inputs = formEl.querySelectorAll("input, select");
   inputs.forEach(el => {
     el.disabled = true;
+    if (!el.hasAttribute("readonly")) {
+      el.classList.add("step-locked");
+    }
   });
   if (btnEl) {
     btnEl.disabled = true;
+    btnEl.style.background = "#98a2a8";
     btnEl.textContent = `🔒 ${reasonMsg}`;
   }
 }

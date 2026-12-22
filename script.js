@@ -5345,13 +5345,14 @@ function downloadCertificatePDF(bookingId) {
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
     @page { 
+      size: 297mm 210mm;
       size: A4 landscape; 
-      margin: 5mm; 
+      margin: 0mm; 
     }
     * { 
       box-sizing: border-box; 
-      -webkit-print-color-adjust: exact; 
-      print-color-adjust: exact; 
+      -webkit-print-color-adjust: exact !important; 
+      print-color-adjust: exact !important; 
     }
     body { 
       margin: 0; 
@@ -5436,7 +5437,6 @@ function downloadCertificatePDF(bookingId) {
         padding: 8px;
         z-index: 999;
       }
-      /* Certificate ne 90 degree rotate karine phone screen ma aadu fit karyu */
       .certificate-frame {
         position: fixed;
         top: 53%;
@@ -5449,9 +5449,7 @@ function downloadCertificatePDF(bookingId) {
         padding: 8px;
         margin: 0;
       }
-      .inner-border {
-        padding: 10px 14px;
-      }
+      .inner-border { padding: 10px 14px; }
       .cert-header-top img { width: 38px !important; }
       .cert-header-top h2 { font-size: 14px !important; }
       .cert-header-top p { font-size: 9px !important; }
@@ -5475,23 +5473,15 @@ function downloadCertificatePDF(bookingId) {
         padding: 6px;
         background: #1e293b;
       }
-      .no-print-bar {
-        margin-bottom: 6px;
-        padding: 5px 12px;
-      }
-      .no-print-btn {
-        padding: 6px 14px;
-        font-size: 12px;
-      }
+      .no-print-bar { margin-bottom: 6px; padding: 5px 12px; }
+      .no-print-btn { padding: 6px 14px; font-size: 12px; }
       .certificate-frame {
         width: 94vw;
         height: 80vh;
         border-width: 5px;
         padding: 8px;
       }
-      .inner-border {
-        padding: 10px 16px;
-      }
+      .inner-border { padding: 10px 16px; }
       .cert-header-top img { width: 40px !important; }
       .cert-header-top h2 { font-size: 15px !important; }
       .cert-title { font-size: 18px; margin: 4px 0; }
@@ -5506,35 +5496,54 @@ function downloadCertificatePDF(bookingId) {
     }
 
     /* =========================================================
-       PDF DOWNLOAD / PRINT (ALWAYS FULL A4 LANDSCAPE - AADU)
+       PDF DOWNLOAD / PRINT (STRICT A4 LANDSCAPE - AADU J DOWNLOAD THASE)
        ========================================================= */
     @media print { 
+      @page {
+        size: 297mm 210mm;
+        size: A4 landscape;
+        margin: 0mm;
+      }
       .no-print-bar { display: none !important; } 
-      body { 
-        padding: 0 !important; 
+      html, body { 
+        width: 297mm !important;
+        height: 210mm !important;
+        padding: 6mm !important; 
         margin: 0 !important;
         background: #fff !important; 
-        display: block !important;
-        width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
       } 
       .certificate-frame { 
         position: static !important;
         transform: none !important;
-        width: 100% !important; 
-        height: 196mm !important;
+        width: 285mm !important; 
+        height: 198mm !important;
+        max-width: 285mm !important;
+        max-height: 198mm !important;
         box-shadow: none !important; 
         border: 8px solid #1e4620 !important;
         padding: 16px !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
       }
       .inner-border {
         padding: 18px 25px !important;
       }
-      .cert-title { font-size: 28px !important; }
-      .cert-name { font-size: 24px !important; }
-      .cert-desc { font-size: 14px !important; line-height: 1.6 !important; }
+      .cert-header-top img { width: 60px !important; }
+      .cert-header-top h2 { font-size: 20px !important; }
+      .cert-header-top p { font-size: 11px !important; }
+      .cert-title { font-size: 28px !important; margin: 8px 0 4px 0 !important; }
+      .cert-name { font-size: 24px !important; padding: 0 22px !important; }
+      .cert-desc { font-size: 14px !important; line-height: 1.6 !important; max-width: 860px !important; }
       .sign-img { width: 120px !important; height: 48px !important; }
+      .cert-footer-grid div[style*="height: 50px"] { height: 50px !important; }
+      .cert-footer-grid div[style*="width: 160px"] { width: 160px !important; }
+      .cert-footer-grid div[style*="font-size: 13px"] { font-size: 13px !important; }
+      .cert-footer-grid div[style*="font-size: 10px"] { font-size: 10px !important; }
+      .cert-footer-grid img[alt="Stamp"] { width: 55px !important; }
     }
   </style>
 </head>

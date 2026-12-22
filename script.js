@@ -5345,8 +5345,8 @@ function downloadCertificatePDF(bookingId) {
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
     @page { 
-      size: A4 portrait; 
-      margin: 0mm; 
+      size: 210mm 297mm; 
+      margin: 0; 
     }
     * { 
       box-sizing: border-box; 
@@ -5386,6 +5386,11 @@ function downloadCertificatePDF(bookingId) {
     }
 
     /* Desktop View (Normal Seedhu) */
+    .print-sheet {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .certificate-frame { 
       width: 1000px; 
       height: 690px;
@@ -5495,12 +5500,13 @@ function downloadCertificatePDF(bookingId) {
     }
 
     /* =========================================================
-       PDF DOWNLOAD / PRINT (FULL A4 PAGE PAR 90° AADU DOWNLOAD THASE)
+       PRINT / PDF DOWNLOAD: A4 PORTRAIT SHEET PAR 90° ROTATED
+       (Jethi PDF download thaya pachi jova mate phone aado feravvo pade)
        ========================================================= */
     @media print { 
       @page {
-        size: A4 portrait;
-        margin: 0mm;
+        size: 210mm 297mm;
+        margin: 0 !important;
       }
       .no-print-bar { display: none !important; } 
       html, body { 
@@ -5509,21 +5515,34 @@ function downloadCertificatePDF(bookingId) {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
-        position: relative !important;
+        display: block !important;
         overflow: hidden !important;
-      } 
+      }
+      .print-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
       .certificate-frame { 
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        width: 282mm !important; 
-        height: 196mm !important;
-        transform: translate(-50%, -50%) rotate(90deg) !important;
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        width: 280mm !important; 
+        height: 194mm !important;
+        min-width: 280mm !important;
+        min-height: 194mm !important;
+        transform: rotate(90deg) !important;
         transform-origin: center center !important;
         box-shadow: none !important; 
         border: 8px solid #1e4620 !important;
         padding: 16px !important;
         margin: 0 !important;
+        flex-shrink: 0 !important;
       }
       .inner-border {
         padding: 18px 25px !important;
@@ -5545,58 +5564,60 @@ function downloadCertificatePDF(bookingId) {
 </head>
 <body>
   <div class="no-print-bar">
-    <button class="no-print-btn" onclick="window.print()">📥 Download / Save A4 Landscape PDF</button>
+    <button class="no-print-btn" onclick="window.print()">📥 Download / Save PDF</button>
   </div>
 
-  <div class="certificate-frame">
-    <div class="inner-border">
-      <div>
-        <div class="cert-header-top">
-          <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
-          <div style="text-align:left;">
-            <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
-            <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
+  <div class="print-sheet">
+    <div class="certificate-frame">
+      <div class="inner-border">
+        <div>
+          <div class="cert-header-top">
+            <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
+            <div style="text-align:left;">
+              <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
+              <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
+            </div>
           </div>
-        </div>
-        <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 8px 0;">
-      </div>
-
-      <div>
-        <div class="cert-title">${titleText}</div>
-        <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
-        <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
-        <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
-        <p class="cert-desc">
-          The program execution guidelines were conducted ${durationContent}. 
-          During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
-        </p>
-      </div>
-      
-      <div class="cert-footer-grid">
-        <div style="text-align: center; width: 34%;">
-          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-            <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
-          </div>
-          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
-          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
+          <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 8px 0;">
         </div>
 
-        <div style="text-align: center; width: 28%;">
-          <img src="${logoUrl}" alt="Stamp" style="width: 55px; height: auto; opacity: 0.95;">
-          <div style="font-size: 9px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
-          <div style="font-size: 11px; color: #334155; margin-top: 3px;">
-            <strong>Approved Date:</strong> ${actualApprovedDate}
-          </div>
+        <div>
+          <div class="cert-title">${titleText}</div>
+          <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
+          <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
+          <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
+          <p class="cert-desc">
+            The program execution guidelines were conducted ${durationContent}. 
+            During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
+          </p>
         </div>
-
-        <div style="text-align: center; width: 34%;">
-          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-            <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
+        
+        <div class="cert-footer-grid">
+          <div style="text-align: center; width: 34%;">
+            <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
+              <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
+            </div>
+            <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
+            <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
+            <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
           </div>
-          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
-          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
+
+          <div style="text-align: center; width: 28%;">
+            <img src="${logoUrl}" alt="Stamp" style="width: 55px; height: auto; opacity: 0.95;">
+            <div style="font-size: 9px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
+            <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+              <strong>Approved Date:</strong> ${actualApprovedDate}
+            </div>
+          </div>
+
+          <div style="text-align: center; width: 34%;">
+            <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
+              <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
+            </div>
+            <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
+            <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
+            <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
+          </div>
         </div>
       </div>
     </div>

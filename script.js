@@ -5323,18 +5323,16 @@ function downloadCertificatePDF(bookingId) {
 
   const titleText = targetBooking.type === "Student" ? "Certificate of Internship" : "Certificate of Farming";
   const descText = targetBooking.type === "Student" 
-    ? `has successfully completed an internship program in Oyster Mushroom Cultivation at Pure Grow Farm, Makhiyala, Junagadh, Gujarat.`
-    : `has successfully completed the practical farmer training framework module in Oyster Mushroom Cultivation at Pure Grow Farm, Makhiyala, Junagadh, Gujarat.`;
+    ? `has successfully completed an internship program in Oyster Mushroom Cultivation at Pure Grow Farm, at Makhiyala, Gujarat.`
+    : `has successfully completed the practical farmer training framework module in Oyster Mushroom Cultivation at Pure Grow Farm, at Makhiyala, Gujarat.`;
   
   const durationContent = targetBooking.type === "Student" 
     ? `from <strong>${targetBooking.start || 'N/A'}</strong> to <strong>${targetBooking.end || 'N/A'}</strong>`
     : `on target session date <strong>${targetBooking.date || 'N/A'}</strong>`;
 
-  const actualApprovedDate = targetBooking.certIssueDate 
-    ? targetBooking.certIssueDate 
-    : (targetBooking.dateLogged ? targetBooking.dateLogged.split(" ")[0] : new Date().toLocaleDateString('en-IN'));
+  const actualApprovedDate = targetBooking.certIssueDate ? targetBooking.certIssueDate : (targetBooking.dateLogged ? targetBooking.dateLogged.split(" ")[0] : new Date().toLocaleDateString('en-IN'));
 
-  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+  const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
   const logoUrl = basePath + "mushroom/pgf logo.png";
   const sohamSignUrl = basePath + "mushroom/soham sign1.png";
   const jeetSignUrl = basePath + "mushroom/jeet sign1.png";
@@ -5343,291 +5341,205 @@ function downloadCertificatePDF(bookingId) {
 <html>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+  <meta name="viewport" content="width=1123, initial-scale=0.32, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes">
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
-    @page {
-      size: A4 landscape;
-      margin: 0;
+    @page { 
+      size: A4 landscape; 
+      margin: 0; 
     }
-    * {
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
+    * { 
+      box-sizing: border-box; 
+      -webkit-print-color-adjust: exact !important; 
+      print-color-adjust: exact !important; 
     }
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
+    html, body { 
+      margin: 0; 
+      padding: 0; 
       width: 100%;
-      min-height: 100vh;
-      background: #1e293b;
-      font-family: Arial, Helvetica, sans-serif;
+      min-width: 1123px;
+      font-family: Arial, sans-serif; 
+      background: #e2e8f0; 
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      overflow-x: hidden;
+      justify-content: flex-start;
     }
-    .top-action-bar {
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 8px 14px;
-      border-radius: 999px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
+    .no-print-bar { 
+      margin: 14px auto; 
+      background: #f0fdf4; 
+      border: 2px solid #86efac; 
+      padding: 12px 20px; 
+      border-radius: 10px; 
+      width: 297mm; 
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-    .download-btn {
-      background: #1e4620;
-      color: #ffffff;
-      border: 0;
-      padding: 7px 16px;
-      font-weight: bold;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
+    .no-print-btn { 
+      background: #2b8a3e; 
+      color: #fff; 
+      border: 0; 
+      padding: 12px 26px; 
+      font-weight: bold; 
+      border-radius: 8px; 
+      font-size: 18px; 
+      cursor: pointer; 
     }
-    .rotate-hint {
-      font-size: 12px;
-      font-weight: bold;
-      color: #b45309;
-    }
-
-    /* Exact A4 Landscape Sheet: 297mm x 210mm (1123px x 794px) */
-    .a4-landscape-sheet {
-      width: 297mm;
+    /* Exact A4 Landscape Size: 297mm width x 210mm height */
+    .certificate-frame { 
+      width: 297mm; 
       height: 210mm;
-      background: #ffffff;
-      padding: 8mm;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      overflow: hidden;
+      background: #fff; 
+      border: 10px solid #1e4620; 
+      padding: 14px; 
+      margin: 0 auto 20px auto; 
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
       display: flex;
-      transform-origin: center center;
+      flex-direction: column;
     }
-    .certificate-frame {
-      width: 100%;
+    .inner-border { 
+      border: 3px solid #d97706; 
+      padding: 20px 30px; 
+      background: #ffffff; 
       height: 100%;
-      border: 6px solid #1e4620;
-      padding: 4.5mm;
-      background: #ffffff;
-      display: flex;
-    }
-    .inner-border {
-      width: 100%;
-      height: 100%;
-      border: 2px solid #d97706;
-      padding: 8mm 12mm;
-      background: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: center;
     }
-    .cert-header-top {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
+    .cert-header-top { 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      gap: 16px; 
     }
-    .cert-title {
-      font-size: 30px;
-      font-weight: bold;
-      color: #1e4620;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      font-family: 'Times New Roman', Times, serif;
-      margin: 6px 0 4px 0;
+    .cert-title { 
+      font-size: 32px; 
+      font-weight: bold; 
+      color: #1e4620; 
+      text-transform: uppercase; 
+      letter-spacing: 1.5px; 
+      font-family: 'Times New Roman', Times, serif; 
+      margin: 8px 0 4px 0; 
     }
-    .cert-name {
-      font-size: 26px;
-      font-weight: bold;
-      color: #2b8a3e;
-      border-bottom: 2px solid #d97706;
-      display: inline-block;
-      padding: 0 28px 2px 28px;
-      margin: 6px auto;
-      font-family: 'Times New Roman', Times, serif;
+    .cert-name { 
+      font-size: 28px; 
+      font-weight: bold; 
+      color: #2b8a3e; 
+      border-bottom: 2.5px solid #d97706; 
+      display: inline-block; 
+      padding: 0 28px; 
+      margin: 6px auto; 
+      font-family: 'Times New Roman', Times, serif; 
     }
-    .cert-desc {
-      font-size: 14.5px;
-      line-height: 1.65;
-      text-align: justify;
-      margin: 8px auto;
-      max-width: 245mm;
-      color: #1e293b;
+    .cert-desc { 
+      font-size: 15.5px; 
+      line-height: 1.65; 
+      text-align: justify; 
+      margin: 10px auto; 
+      max-width: 900px; 
+      color: #222; 
     }
-    .cert-footer-grid {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-top: 8px;
-      padding: 0 8mm;
+    .cert-footer-grid { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: flex-end; 
+      margin-top: 15px; 
+      padding: 0 15px; 
     }
-    .sign-img {
-      width: 130px;
-      height: 50px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto -6px auto;
-      mix-blend-mode: multiply;
+    .sign-img { 
+      width: 135px; 
+      height: 55px; 
+      object-fit: contain; 
+      display: block; 
+      margin: 0 auto -6px auto; 
+      mix-blend-mode: multiply; 
     }
-
-    /* Mobile Portrait Mode: Certificate 90deg rotate thase jethi phone aado karvo pade */
-    @media screen and (max-width: 900px) and (orientation: portrait) {
-      .a4-landscape-sheet {
-        position: fixed;
-        top: 52%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(90deg) scale(0.54);
-      }
-      .rotate-hint {
-        display: inline-block;
-      }
-    }
-
-    /* Mobile Landscape Mode (Phone aado karyo hoy tyare): Full screen fit bina cut thaye */
-    @media screen and (max-width: 950px) and (orientation: landscape) {
-      .top-action-bar {
-        top: 6px;
-        padding: 5px 12px;
-      }
-      .rotate-hint {
-        display: none;
-      }
-      .a4-landscape-sheet {
-        position: fixed;
-        top: 54%;
-        left: 50%;
-        transform: translate(-50%, -50%) scale(0.58);
-      }
-    }
-
-    /* Print / PDF Save: Exact 1-Page A4 Landscape */
-    @media print {
-      .top-action-bar {
-        display: none !important;
-      }
-      html, body {
+    @media print { 
+      .no-print-bar { display: none !important; } 
+      html, body { 
         width: 297mm !important;
         height: 210mm !important;
-        background: #ffffff !important;
+        min-width: 297mm !important;
+        padding: 0 !important; 
         margin: 0 !important;
-        padding: 0 !important;
-        display: block !important;
+        background: #fff !important; 
         overflow: hidden !important;
-      }
-      .a4-landscape-sheet {
-        position: static !important;
-        transform: none !important;
-        width: 297mm !important;
-        height: 210mm !important;
+      } 
+      .certificate-frame { 
+        width: 297mm !important; 
+        height: 210mm !important; 
         margin: 0 !important;
-        box-shadow: none !important;
-        page-break-after: avoid !important;
-        page-break-inside: avoid !important;
-      }
+        box-shadow: none !important; 
+        page-break-after: avoid;
+      } 
     }
   </style>
 </head>
 <body>
-  <div class="top-action-bar">
-    <span class="rotate-hint">📱 Phone Aado (Landscape) Karo</span>
-    <button class="download-btn" onclick="window.print()">📥 Save / Download PDF</button>
+  <div class="no-print-bar">
+    <button class="no-print-btn" onclick="window.print()">📥 Save / Download Certificate PDF (A4 Landscape)</button>
   </div>
 
-  <div class="a4-landscape-sheet" id="certSheet">
-    <div class="certificate-frame">
-      <div class="inner-border">
-        <div>
-          <div class="cert-header-top">
-            <img src="${logoUrl}" alt="Logo" style="width: 62px; height: auto;">
-            <div style="text-align:left;">
-              <h2 style="color: #1e4620; margin: 0; font-size: 22px; font-weight: 800;">PURE GROW FARM</h2>
-              <p style="margin: 2px 0 0 0; font-size: 11.5px; color:#6b7280;">Makhiyala, Junagadh, Gujarat - 362011 | puregrowfarm001@gmail.com</p>
-            </div>
+  <div class="certificate-frame">
+    <div class="inner-border">
+      <div>
+        <div class="cert-header-top">
+          <img src="${logoUrl}" alt="Logo" style="width: 68px; height: auto;">
+          <div style="text-align:left;">
+            <h2 style="color: #1e4620; margin: 0; font-size: 24px; font-weight: 800;">PURE GROW FARM</h2>
+            <p style="margin: 2px 0 0 0; font-size: 12.5px; color:#6b7280;">Makhiyala, Junagadh, Gujarat - 362011 | puregrowfarm001@gmail.com</p>
           </div>
-          <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
+        </div>
+        <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
+      </div>
+
+      <div>
+        <div class="cert-title">${titleText}</div>
+        <p style="font-style: italic; margin: 4px 0; color: #555; font-size: 14px;">This is to certify that</p>
+        <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
+        <p style="font-style: italic; margin: 6px 0; color: #555; font-size: 14px;">${descText}</p>
+        <p class="cert-desc">
+          The program execution guidelines were conducted ${durationContent}. 
+          During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
+        </p>
+      </div>
+      
+      <div class="cert-footer-grid">
+        <div style="text-align: center; width: 34%;">
+          <div style="height: 55px; display: flex; align-items: flex-end; justify-content: center;">
+            <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
+          </div>
+          <div style="border-top: 1.5px solid #333; width: 180px; margin: 0 auto 4px auto;"></div>
+          <div style="font-size: 14px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
+          <div style="font-size: 11px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
         </div>
 
-        <div>
-          <div class="cert-title">${titleText}</div>
-          <p style="font-style: italic; margin: 4px 0; color: #555; font-size: 14px;">This is to certify that</p>
-          <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
-          <p style="font-style: italic; margin: 6px 0; color: #555; font-size: 14px;">${descText}</p>
-          <p class="cert-desc">
-            The program execution guidelines were conducted ${durationContent}. 
-            During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
-          </p>
+        <div style="text-align: center; width: 28%;">
+          <img src="${logoUrl}" alt="Stamp" style="width: 60px; height: auto; opacity: 0.95;">
+          <div style="font-size: 10px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
+          <div style="font-size: 12px; color: #334155; margin-top: 3px;">
+            <strong>Approved Date:</strong> ${actualApprovedDate}
+          </div>
         </div>
-        
-        <div class="cert-footer-grid">
-          <div style="text-align: center; width: 34%;">
-            <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center;">
-              <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
-            </div>
-            <div style="border-top: 1.5px solid #333; width: 170px; margin: 0 auto 4px auto;"></div>
-            <div style="font-size: 13.5px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
-            <div style="font-size: 10.5px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
-          </div>
 
-          <div style="text-align: center; width: 28%;">
-            <img src="${logoUrl}" alt="Stamp" style="width: 58px; height: auto; opacity: 0.95;">
-            <div style="font-size: 9.5px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
-            <div style="font-size: 11.5px; color: #334155; margin-top: 3px;">
-              <strong>Approved Date:</strong> ${actualApprovedDate}
-            </div>
+        <div style="text-align: center; width: 34%;">
+          <div style="height: 55px; display: flex; align-items: flex-end; justify-content: center;">
+            <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
           </div>
-
-          <div style="text-align: center; width: 34%;">
-            <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center;">
-              <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
-            </div>
-            <div style="border-top: 1.5px solid #333; width: 170px; margin: 0 auto 4px auto;"></div>
-            <div style="font-size: 13.5px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
-            <div style="font-size: 10.5px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
-          </div>
+          <div style="border-top: 1.5px solid #333; width: 180px; margin: 0 auto 4px auto;"></div>
+          <div style="font-size: 14px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
+          <div style="font-size: 11px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    function fitCertificateToMobileScreen() {
-      const sheet = document.getElementById('certSheet');
-      if (!sheet) return;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const sheetW = 1122; // 297mm in px
-      const sheetH = 794;  // 210mm in px
-
-      if (vw <= 950) {
-        if (vh > vw) {
-          // Portrait screen -> rotated 90deg
-          const scale = Math.min((vw * 0.92) / sheetH, ((vh - 60) * 0.94) / sheetW);
-          sheet.style.transform = 'translate(-50%, -50%) rotate(90deg) scale(' + scale + ')';
-        } else {
-          // Landscape screen (phone aado) -> fit full screen
-          const scale = Math.min((vw * 0.94) / sheetW, ((vh - 50) * 0.92) / sheetH);
-          sheet.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
-        }
-      } else {
-        sheet.style.transform = 'none';
-      }
-    }
-
-    window.addEventListener('resize', fitCertificateToMobileScreen);
-    window.addEventListener('orientationchange', fitCertificateToMobileScreen);
     window.addEventListener('load', function() {
-      fitCertificateToMobileScreen();
       setTimeout(function() {
         window.print();
-      }, 600);
+      }, 500);
     });
   <\/script>
 </body>

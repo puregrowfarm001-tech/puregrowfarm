@@ -5330,9 +5330,11 @@ function downloadCertificatePDF(bookingId) {
     ? `from <strong>${targetBooking.start || 'N/A'}</strong> to <strong>${targetBooking.end || 'N/A'}</strong>`
     : `on target session date <strong>${targetBooking.date || 'N/A'}</strong>`;
 
-  const actualApprovedDate = targetBooking.certIssueDate ? targetBooking.certIssueDate : (targetBooking.dateLogged ? targetBooking.dateLogged.split(" ")[0] : new Date().toLocaleDateString('en-IN'));
+  const actualApprovedDate = targetBooking.certIssueDate 
+    ? targetBooking.certIssueDate 
+    : (targetBooking.dateLogged ? targetBooking.dateLogged.split(" ")[0] : new Date().toLocaleDateString('en-IN'));
 
-  const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+  const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
   const logoUrl = basePath + "mushroom/pgf logo.png";
   const sohamSignUrl = basePath + "mushroom/soham sign1.png";
   const jeetSignUrl = basePath + "mushroom/jeet sign1.png";
@@ -5341,89 +5343,211 @@ function downloadCertificatePDF(bookingId) {
 <html>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=1024, initial-scale=0.4, user-scalable=yes">
+  <meta name="viewport" content="width=1123, initial-scale=0.34, user-scalable=yes">
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
-    @page { size: A4 landscape; margin: 6mm; }
-    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { 
-      margin: 0; 
-      padding: 12px; 
-      font-family: Arial, sans-serif; 
-      background: #f8fafc; 
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #e2e8f0;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 297mm;
+    }
+    .no-print-bar {
+      width: 297mm;
+      margin: 12px auto;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      padding: 12px 16px;
+      border-radius: 10px;
       text-align: center;
-      min-width: 980px; 
     }
-    .certificate-frame { 
-      width: 960px; 
-      background: #fff; 
-      border: 8px solid #1e4620; 
-      padding: 20px; 
-      box-sizing: border-box; 
-      margin: 0 auto; 
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    .no-print-btn {
+      background: #1e4620;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 24px;
+      font-weight: bold;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
     }
-    .inner-border { border: 2px solid #d97706; padding: 20px; background: #ffffff; }
-    .cert-header-top { display: flex; justify-content: center; align-items: center; gap: 15px; }
-    .cert-title { font-size: 28px; font-weight: bold; color: #1e4620; text-transform: uppercase; letter-spacing: 1px; font-family: 'Times New Roman', Times, serif; margin: 12px 0 6px 0; }
-    .cert-name { font-size: 24px; font-weight: bold; color: #2b8a3e; border-bottom: 2px solid #d97706; display: inline-block; padding: 0 20px; margin: 6px auto; font-family: 'Times New Roman', Times, serif; }
-    .cert-desc { font-size: 14px; line-height: 1.6; text-align: justify; margin: 12px auto; max-width: 820px; color: #222; }
-    .cert-footer-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 25px; padding: 0 10px; }
-    .sign-img { width: 120px; height: 48px; object-fit: contain; display: block; margin: 0 auto -8px auto; mix-blend-mode: multiply; }
-    .no-print-bar { margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; border-radius: 8px; width: 960px; margin-left: auto; margin-right: auto; }
-    .no-print-btn { background: #2b8a3e; color: #fff; border: 0; padding: 8px 18px; font-weight: bold; border-radius: 6px; font-size: 14px; cursor: pointer; }
-    @media print { .no-print-bar { display: none !important; } body { padding: 0; background: #fff; min-width: 100%; } .certificate-frame { width: 100%; box-shadow: none; } }
+    /* Exact A4 Landscape Size: 297mm x 210mm */
+    .a4-landscape-page {
+      width: 297mm;
+      height: 210mm;
+      max-width: 297mm;
+      max-height: 210mm;
+      background: #ffffff;
+      padding: 8mm;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      display: flex;
+    }
+    .certificate-frame {
+      width: 100%;
+      height: 100%;
+      border: 6px solid #1e4620;
+      padding: 5mm;
+      background: #ffffff;
+      display: flex;
+    }
+    .inner-border {
+      width: 100%;
+      height: 100%;
+      border: 2px solid #d97706;
+      padding: 8mm 12mm;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .cert-header-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+    .cert-title {
+      font-size: 30px;
+      font-weight: bold;
+      color: #1e4620;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-family: 'Times New Roman', Times, serif;
+      margin: 8px 0 4px 0;
+    }
+    .cert-name {
+      font-size: 26px;
+      font-weight: bold;
+      color: #2b8a3e;
+      border-bottom: 2px solid #d97706;
+      display: inline-block;
+      padding: 0 28px 2px 28px;
+      margin: 6px auto;
+      font-family: 'Times New Roman', Times, serif;
+    }
+    .cert-desc {
+      font-size: 14.5px;
+      line-height: 1.65;
+      text-align: justify;
+      margin: 8px auto;
+      max-width: 245mm;
+      color: #1e293b;
+    }
+    .cert-footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 8px;
+      padding: 0 8mm;
+    }
+    .sign-img {
+      width: 130px;
+      height: 50px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto -6px auto;
+      mix-blend-mode: multiply;
+    }
+
+    @media print {
+      .no-print-bar {
+        display: none !important;
+      }
+      html, body {
+        width: 297mm !important;
+        height: 210mm !important;
+        min-width: 297mm !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      .a4-landscape-page {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="no-print-bar">
-    <button class="no-print-btn" onclick="window.print()">📥 Click Here to Save / Download PDF</button>
+    <button class="no-print-btn" onclick="window.print()">📥 Save / Download A4 Certificate PDF</button>
+    <div style="font-size: 12px; color: #166534; margin-top: 4px;">
+      Tip: Print dialog mein Paper Size <strong>ISO A4</strong> aur Layout <strong>Landscape</strong> rakhein.
+    </div>
   </div>
 
-  <div class="certificate-frame">
-    <div class="inner-border">
-      <div class="cert-header-top">
-        <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
-        <div style="text-align:left;">
-          <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
-          <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
-        </div>
-      </div>
-      <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
-      <div class="cert-title">${titleText}</div>
-      <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
-      <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
-      <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
-      <p class="cert-desc">
-        The program execution guidelines were conducted ${durationContent}. 
-        During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
-      </p>
-      
-      <div class="cert-footer-grid">
-        <div style="text-align: center; width: 34%;">
-          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-            <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
+  <div class="a4-landscape-page">
+    <div class="certificate-frame">
+      <div class="inner-border">
+        <div>
+          <div class="cert-header-top">
+            <img src="${logoUrl}" alt="Logo" style="width: 62px; height: auto;">
+            <div style="text-align:left;">
+              <h2 style="color: #1e4620; margin: 0; font-size: 22px; font-weight: 800;">PURE GROW FARM</h2>
+              <p style="margin: 2px 0 0 0; font-size: 11.5px; color:#6b7280;">Makhiyala, Junagadh, Gujarat - 362011 | puregrowfarm001@gmail.com</p>
+            </div>
           </div>
-          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
-          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
+          <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
         </div>
 
-        <div style="text-align: center; width: 28%;">
-          <img src="${logoUrl}" alt="Stamp" style="width: 55px; height: auto; opacity: 0.95;">
-          <div style="font-size: 9px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
-          <div style="font-size: 11px; color: #334155; margin-top: 3px;">
-            <strong>Approved Date:</strong> ${actualApprovedDate}
-          </div>
+        <div>
+          <div class="cert-title">${titleText}</div>
+          <p style="font-style: italic; margin: 4px 0; color: #555; font-size: 14px;">This is to certify that</p>
+          <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
+          <p style="font-style: italic; margin: 6px 0; color: #555; font-size: 14px;">${descText}</p>
+          <p class="cert-desc">
+            The program execution guidelines were conducted ${durationContent}. 
+            During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
+          </p>
         </div>
-
-        <div style="text-align: center; width: 34%;">
-          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-            <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
+        
+        <div class="cert-footer-grid">
+          <div style="text-align: center; width: 34%;">
+            <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center;">
+              <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
+            </div>
+            <div style="border-top: 1.5px solid #333; width: 170px; margin: 0 auto 4px auto;"></div>
+            <div style="font-size: 13.5px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
+            <div style="font-size: 10.5px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
           </div>
-          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
-          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
+
+          <div style="text-align: center; width: 28%;">
+            <img src="${logoUrl}" alt="Stamp" style="width: 58px; height: auto; opacity: 0.95;">
+            <div style="font-size: 9.5px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
+            <div style="font-size: 11.5px; color: #334155; margin-top: 3px;">
+              <strong>Approved Date:</strong> ${actualApprovedDate}
+            </div>
+          </div>
+
+          <div style="text-align: center; width: 34%;">
+            <div style="height: 52px; display: flex; align-items: flex-end; justify-content: center;">
+              <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
+            </div>
+            <div style="border-top: 1.5px solid #333; width: 170px; margin: 0 auto 4px auto;"></div>
+            <div style="font-size: 13.5px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
+            <div style="font-size: 10.5px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
+          </div>
         </div>
       </div>
     </div>

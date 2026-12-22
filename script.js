@@ -5343,11 +5343,9 @@ function downloadCertificatePDF(bookingId) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>${titleText} - ${targetBooking.name}</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
   <style>
-    @page { 
-      size: 210mm 297mm; 
-      margin: 0; 
-    }
     * { 
       box-sizing: border-box; 
       -webkit-print-color-adjust: exact !important; 
@@ -5357,7 +5355,7 @@ function downloadCertificatePDF(bookingId) {
       margin: 0; 
       padding: 15px; 
       font-family: Arial, sans-serif; 
-      background: #e2e8f0; 
+      background: #1e293b; 
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -5372,7 +5370,7 @@ function downloadCertificatePDF(bookingId) {
       padding: 10px 18px; 
       border-radius: 8px; 
       text-align: center;
-      z-index: 10;
+      z-index: 999;
     }
     .no-print-btn { 
       background: #2b8a3e; 
@@ -5384,21 +5382,20 @@ function downloadCertificatePDF(bookingId) {
       font-size: 14px; 
       cursor: pointer; 
     }
+    .no-print-btn:disabled {
+      background: #64748b;
+      cursor: wait;
+    }
 
     /* Desktop View (Normal Seedhu) */
-    .print-sheet {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
     .certificate-frame { 
       width: 1000px; 
-      height: 690px;
-      background: #fff; 
+      height: 700px;
+      background: #ffffff; 
       border: 8px solid #1e4620; 
       padding: 18px; 
       margin: 0 auto; 
-      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
       display: flex;
       flex-direction: column;
     }
@@ -5420,7 +5417,7 @@ function downloadCertificatePDF(bookingId) {
     .sign-img { width: 120px; height: 48px; object-fit: contain; display: block; margin: 0 auto -8px auto; mix-blend-mode: multiply; }
 
     /* =========================================================
-       MOBILE PORTRAIT (SCREEN PAR PEHLA SS JEVU AADU SHOW THASE)
+       MOBILE PORTRAIT (UBHA PHONE MA AADU SHOW THASE)
        ========================================================= */
     @media screen and (max-width: 768px) and (orientation: portrait) {
       body {
@@ -5429,7 +5426,6 @@ function downloadCertificatePDF(bookingId) {
         width: 100vw;
         height: 100vh;
         position: relative;
-        background: #1e293b;
       }
       .no-print-bar {
         position: fixed;
@@ -5439,7 +5435,6 @@ function downloadCertificatePDF(bookingId) {
         width: 90vw;
         margin: 0;
         padding: 8px;
-        z-index: 999;
       }
       .certificate-frame {
         position: fixed;
@@ -5473,10 +5468,7 @@ function downloadCertificatePDF(bookingId) {
        MOBILE LANDSCAPE (PHONE AADO KARE TYARE SCREEN PAR FIT)
        ========================================================= */
     @media screen and (max-width: 950px) and (orientation: landscape) {
-      body {
-        padding: 6px;
-        background: #1e293b;
-      }
+      body { padding: 6px; }
       .no-print-bar { margin-bottom: 6px; padding: 5px 12px; }
       .no-print-btn { padding: 6px 14px; font-size: 12px; }
       .certificate-frame {
@@ -5499,135 +5491,188 @@ function downloadCertificatePDF(bookingId) {
       .cert-footer-grid img[alt="Stamp"] { width: 38px !important; }
     }
 
-    /* =========================================================
-       PRINT / PDF DOWNLOAD: A4 PORTRAIT SHEET PAR 90° ROTATED
-       (Jethi PDF download thaya pachi jova mate phone aado feravvo pade)
-       ========================================================= */
-    @media print { 
-      @page {
-        size: 210mm 297mm;
-        margin: 0 !important;
-      }
-      .no-print-bar { display: none !important; } 
-      html, body { 
-        width: 210mm !important;
-        height: 297mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        display: block !important;
-        overflow: hidden !important;
-      }
-      .print-sheet {
-        width: 210mm !important;
-        height: 297mm !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-      }
-      .certificate-frame { 
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
-        width: 280mm !important; 
-        height: 194mm !important;
-        min-width: 280mm !important;
-        min-height: 194mm !important;
-        transform: rotate(90deg) !important;
-        transform-origin: center center !important;
-        box-shadow: none !important; 
-        border: 8px solid #1e4620 !important;
-        padding: 16px !important;
-        margin: 0 !important;
-        flex-shrink: 0 !important;
-      }
-      .inner-border {
-        padding: 18px 25px !important;
-      }
-      .cert-header-top img { width: 60px !important; }
-      .cert-header-top h2 { font-size: 20px !important; }
-      .cert-header-top p { font-size: 11px !important; }
-      .cert-title { font-size: 28px !important; margin: 8px 0 4px 0 !important; }
-      .cert-name { font-size: 24px !important; padding: 0 22px !important; }
-      .cert-desc { font-size: 14px !important; line-height: 1.6 !important; max-width: 860px !important; }
-      .sign-img { width: 120px !important; height: 48px !important; }
-      .cert-footer-grid div[style*="height: 50px"] { height: 50px !important; }
-      .cert-footer-grid div[style*="width: 160px"] { width: 160px !important; }
-      .cert-footer-grid div[style*="font-size: 13px"] { font-size: 13px !important; }
-      .cert-footer-grid div[style*="font-size: 10px"] { font-size: 10px !important; }
-      .cert-footer-grid img[alt="Stamp"] { width: 55px !important; }
+    /* Hidden HD Template for Clean Rotated PDF Generation */
+    #hdCaptureWrapper {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1000px;
+      height: 700px;
+      background: #ffffff;
+      z-index: -1;
     }
   </style>
 </head>
 <body>
   <div class="no-print-bar">
-    <button class="no-print-btn" onclick="window.print()">📥 Download / Save PDF</button>
+    <button id="dlPdfBtn" class="no-print-btn" onclick="generateRotatedPdf()">📥 Download Certificate PDF</button>
   </div>
 
-  <div class="print-sheet">
-    <div class="certificate-frame">
-      <div class="inner-border">
-        <div>
-          <div class="cert-header-top">
-            <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
-            <div style="text-align:left;">
-              <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
-              <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
-            </div>
+  <!-- Visible Certificate (Mobile par Aadu Show Thase) -->
+  <div id="visibleCertFrame" class="certificate-frame">
+    <div class="inner-border">
+      <div>
+        <div class="cert-header-top">
+          <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;" crossorigin="anonymous">
+          <div style="text-align:left;">
+            <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
           </div>
-          <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 8px 0;">
+        </div>
+        <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 8px 0;">
+      </div>
+
+      <div>
+        <div class="cert-title">${titleText}</div>
+        <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
+        <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
+        <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
+        <p class="cert-desc">
+          The program execution guidelines were conducted ${durationContent}. 
+          During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
+        </p>
+      </div>
+      
+      <div class="cert-footer-grid">
+        <div style="text-align: center; width: 34%;">
+          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
+            <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img" crossorigin="anonymous">
+          </div>
+          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
+          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
+          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
         </div>
 
-        <div>
-          <div class="cert-title">${titleText}</div>
-          <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
-          <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
-          <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
-          <p class="cert-desc">
-            The program execution guidelines were conducted ${durationContent}. 
-            During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
-          </p>
+        <div style="text-align: center; width: 28%;">
+          <img src="${logoUrl}" alt="Stamp" style="width: 55px; height: auto; opacity: 0.95;" crossorigin="anonymous">
+          <div style="font-size: 9px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
+          <div style="font-size: 11px; color: #334155; margin-top: 3px;">
+            <strong>Approved Date:</strong> ${actualApprovedDate}
+          </div>
         </div>
-        
-        <div class="cert-footer-grid">
-          <div style="text-align: center; width: 34%;">
-            <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-              <img src="${sohamSignUrl}" alt="Soham Gajera Signature" class="sign-img">
-            </div>
-            <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-            <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Soham N Gajera</div>
-            <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Managing Director</div>
-          </div>
 
-          <div style="text-align: center; width: 28%;">
-            <img src="${logoUrl}" alt="Stamp" style="width: 55px; height: auto; opacity: 0.95;">
-            <div style="font-size: 9px; font-weight: 800; color: #1e4620; margin-top: 2px; letter-spacing: 0.5px;">PURE GROW FARM</div>
-            <div style="font-size: 11px; color: #334155; margin-top: 3px;">
-              <strong>Approved Date:</strong> ${actualApprovedDate}
-            </div>
+        <div style="text-align: center; width: 34%;">
+          <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
+            <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img" crossorigin="anonymous">
           </div>
-
-          <div style="text-align: center; width: 34%;">
-            <div style="height: 50px; display: flex; align-items: flex-end; justify-content: center;">
-              <img src="${jeetSignUrl}" alt="Jeet Gajera Signature" class="sign-img">
-            </div>
-            <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
-            <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
-            <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
-          </div>
+          <div style="border-top: 1.5px solid #333; width: 160px; margin: 0 auto 4px auto;"></div>
+          <div style="font-size: 13px; font-weight: bold; color: #1e4620;">Jeet A Gajera</div>
+          <div style="font-size: 10px; color: #475569; margin-top: 2px;">Co-Founder & Director<br>(Agriculture & Production)</div>
         </div>
       </div>
     </div>
   </div>
 
+  <div id="hdCaptureWrapper"></div>
+
   <script>
+    async function generateRotatedPdf() {
+      const btn = document.getElementById('dlPdfBtn');
+      const isMobile = window.innerWidth <= 950 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (!window.html2canvas || !window.jspdf) {
+        window.print();
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Generating PDF...";
+      }
+
+      try {
+        // Clone clean full-size certificate off-screen so mobile CSS rotation doesn't distort capture
+        const wrapper = document.getElementById('hdCaptureWrapper');
+        const clone = document.getElementById('visibleCertFrame').cloneNode(true);
+        clone.style.position = 'static';
+        clone.style.transform = 'none';
+        clone.style.width = '1000px';
+        clone.style.height = '700px';
+        clone.style.borderWidth = '8px';
+        clone.style.padding = '18px';
+        clone.style.margin = '0';
+        clone.style.boxShadow = 'none';
+
+        // Restore full desktop font/image sizes inside off-screen clone
+        const inner = clone.querySelector('.inner-border');
+        if (inner) inner.style.padding = '20px 28px';
+        const headerImg = clone.querySelector('.cert-header-top img');
+        if (headerImg) headerImg.style.width = '60px';
+        const headerTitle = clone.querySelector('.cert-header-top h2');
+        if (headerTitle) headerTitle.style.fontSize = '20px';
+        const headerSub = clone.querySelector('.cert-header-top p');
+        if (headerSub) headerSub.style.fontSize = '11px';
+        const cTitle = clone.querySelector('.cert-title');
+        if (cTitle) cTitle.style.fontSize = '28px';
+        const cName = clone.querySelector('.cert-name');
+        if (cName) { cName.style.fontSize = '24px'; cName.style.padding = '0 22px'; }
+        const cDesc = clone.querySelector('.cert-desc');
+        if (cDesc) { cDesc.style.fontSize = '14px'; cDesc.style.lineHeight = '1.6'; }
+        clone.querySelectorAll('.sign-img').forEach(img => { img.style.width = '120px'; img.style.height = '48px'; });
+        const stampImg = clone.querySelector('img[alt="Stamp"]');
+        if (stampImg) stampImg.style.width = '55px';
+
+        wrapper.innerHTML = '';
+        wrapper.appendChild(clone);
+
+        const canvas = await html2canvas(clone, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+
+        const { jsPDF } = window.jspdf;
+
+        if (isMobile) {
+          // Rotate canvas 90 degrees clockwise onto an A4 Portrait PDF (exact like Farmer c.pdf & Student C.pdf)
+          const rotatedCanvas = document.createElement('canvas');
+          rotatedCanvas.width = canvas.height;
+          rotatedCanvas.height = canvas.width;
+          const ctx = rotatedCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, rotatedCanvas.width, rotatedCanvas.height);
+          ctx.translate(rotatedCanvas.width / 2, rotatedCanvas.height / 2);
+          ctx.rotate(90 * Math.PI / 180);
+          ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+
+          const imgData = rotatedCanvas.toDataURL('image/jpeg', 0.98);
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+          });
+          // Fit neatly inside 210mm x 297mm A4 Portrait page
+          pdf.addImage(imgData, 'JPEG', 6, 8, 198, 281);
+          pdf.save('${targetBooking.name.replace(/[^a-zA-Z0-9]/g, '_')}_Certificate.pdf');
+        } else {
+          // Desktop: Standard A4 Landscape PDF
+          const imgData = canvas.toDataURL('image/jpeg', 0.98);
+          const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+          });
+          pdf.addImage(imgData, 'JPEG', 8, 6, 281, 198);
+          pdf.save('${targetBooking.name.replace(/[^a-zA-Z0-9]/g, '_')}_Certificate.pdf');
+        }
+
+        wrapper.innerHTML = '';
+      } catch (err) {
+        console.error("PDF generation error:", err);
+        window.print();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "📥 Download Certificate PDF";
+        }
+      }
+    }
+
+    // Automatically trigger PDF download on mobile/desktop once loaded
     window.addEventListener('load', function() {
       setTimeout(function() {
-        window.print();
-      }, 500);
+        generateRotatedPdf();
+      }, 700);
     });
   <\/script>
 </body>

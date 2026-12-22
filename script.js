@@ -5345,8 +5345,7 @@ function downloadCertificatePDF(bookingId) {
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
     @page { 
-      size: 297mm 210mm;
-      size: A4 landscape; 
+      size: A4 portrait; 
       margin: 0mm; 
     }
     * { 
@@ -5386,7 +5385,7 @@ function downloadCertificatePDF(bookingId) {
       cursor: pointer; 
     }
 
-    /* Standard A4 Landscape Ratio (1000px x 700px) */
+    /* Desktop View (Normal Seedhu) */
     .certificate-frame { 
       width: 1000px; 
       height: 690px;
@@ -5416,7 +5415,7 @@ function downloadCertificatePDF(bookingId) {
     .sign-img { width: 120px; height: 48px; object-fit: contain; display: block; margin: 0 auto -8px auto; mix-blend-mode: multiply; }
 
     /* =========================================================
-       ONLY MOBILE PORTRAIT (UBHO PHONE): 90 DEGREE AADU SHOW THASE
+       MOBILE PORTRAIT (SCREEN PAR PEHLA SS JEVU AADU SHOW THASE)
        ========================================================= */
     @media screen and (max-width: 768px) and (orientation: portrait) {
       body {
@@ -5466,7 +5465,7 @@ function downloadCertificatePDF(bookingId) {
     }
 
     /* =========================================================
-       MOBILE LANDSCAPE (JYARE USER PHONE AADO KARE TYARE)
+       MOBILE LANDSCAPE (PHONE AADO KARE TYARE SCREEN PAR FIT)
        ========================================================= */
     @media screen and (max-width: 950px) and (orientation: landscape) {
       body {
@@ -5496,38 +5495,35 @@ function downloadCertificatePDF(bookingId) {
     }
 
     /* =========================================================
-       PDF DOWNLOAD / PRINT (STRICT A4 LANDSCAPE - AADU J DOWNLOAD THASE)
+       PDF DOWNLOAD / PRINT (FULL A4 PAGE PAR 90° AADU DOWNLOAD THASE)
        ========================================================= */
     @media print { 
       @page {
-        size: 297mm 210mm;
-        size: A4 landscape;
+        size: A4 portrait;
         margin: 0mm;
       }
       .no-print-bar { display: none !important; } 
       html, body { 
-        width: 297mm !important;
-        height: 210mm !important;
-        padding: 6mm !important; 
+        width: 210mm !important;
+        height: 297mm !important;
         margin: 0 !important;
-        background: #fff !important; 
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        position: relative !important;
         overflow: hidden !important;
       } 
       .certificate-frame { 
-        position: static !important;
-        transform: none !important;
-        width: 285mm !important; 
-        height: 198mm !important;
-        max-width: 285mm !important;
-        max-height: 198mm !important;
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: 282mm !important; 
+        height: 196mm !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
         box-shadow: none !important; 
         border: 8px solid #1e4620 !important;
         padding: 16px !important;
         margin: 0 !important;
-        page-break-inside: avoid !important;
       }
       .inner-border {
         padding: 18px 25px !important;

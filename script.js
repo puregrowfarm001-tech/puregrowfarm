@@ -5314,8 +5314,6 @@ async function submitFarmerVisit(e) {
   }
 }
 
-
-
 function downloadCertificatePDF(bookingId) {
   const targetBooking = bookingsRegistry.find(b => b && b.bookingId === bookingId);
   if (!targetBooking) return alert("Certificate not found.");
@@ -5345,8 +5343,8 @@ function downloadCertificatePDF(bookingId) {
   <title>${titleText} - ${targetBooking.name}</title>
   <style>
     @page { 
-      size: A4 landscape; 
-      margin: 6mm; 
+      size: 960px 610px; 
+      margin: 0; 
     }
     * { 
       box-sizing: border-box; 
@@ -5366,27 +5364,38 @@ function downloadCertificatePDF(bookingId) {
       width: 960px; 
       min-width: 960px;
       max-width: 960px;
+      height: 610px;
       background: #fff; 
       border: 8px solid #1e4620; 
       padding: 20px; 
       box-sizing: border-box; 
       margin: 0 auto; 
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
     }
-    .inner-border { border: 2px solid #d97706; padding: 20px; background: #ffffff; }
+    .inner-border { 
+      border: 2px solid #d97706; 
+      padding: 20px; 
+      background: #ffffff; 
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
     .cert-header-top { display: flex; justify-content: center; align-items: center; gap: 15px; }
     .cert-title { font-size: 28px; font-weight: bold; color: #1e4620; text-transform: uppercase; letter-spacing: 1px; font-family: 'Times New Roman', Times, serif; margin: 12px 0 6px 0; }
     .cert-name { font-size: 24px; font-weight: bold; color: #2b8a3e; border-bottom: 2px solid #d97706; display: inline-block; padding: 0 20px; margin: 6px auto; font-family: 'Times New Roman', Times, serif; }
     .cert-desc { font-size: 14px; line-height: 1.6; text-align: justify; margin: 12px auto; max-width: 820px; color: #222; }
-    .cert-footer-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 25px; padding: 0 10px; }
+    .cert-footer-grid { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; padding: 0 10px; }
     .sign-img { width: 120px; height: 48px; object-fit: contain; display: block; margin: 0 auto -8px auto; mix-blend-mode: multiply; }
     .no-print-bar { margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px; border-radius: 8px; width: 960px; margin-left: auto; margin-right: auto; }
     .no-print-btn { background: #2b8a3e; color: #fff; border: 0; padding: 8px 18px; font-weight: bold; border-radius: 6px; font-size: 14px; cursor: pointer; }
     
     @media print { 
       @page { 
-        size: A4 landscape; 
-        margin: 6mm; 
+        size: 960px 610px; 
+        margin: 0 !important; 
       }
       .no-print-bar { display: none !important; } 
       html, body { 
@@ -5395,13 +5404,16 @@ function downloadCertificatePDF(bookingId) {
         background: #ffffff !important; 
         width: 960px !important;
         min-width: 960px !important;
+        height: 610px !important;
+        overflow: hidden !important;
       } 
       .certificate-frame { 
         width: 960px !important; 
         min-width: 960px !important;
         max-width: 960px !important;
+        height: 610px !important;
         box-shadow: none !important; 
-        margin: 0 auto !important;
+        margin: 0 !important;
       } 
     }
   </style>
@@ -5413,22 +5425,24 @@ function downloadCertificatePDF(bookingId) {
 
   <div class="certificate-frame">
     <div class="inner-border">
-      <div class="cert-header-top">
-        <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
-        <div style="text-align:left;">
-          <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
-          <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
+      <div>
+        <div class="cert-header-top">
+          <img src="${logoUrl}" alt="Logo" style="width: 60px; height: auto;">
+          <div style="text-align:left;">
+            <h2 style="color: #1e4620; margin: 0; font-size: 20px; font-weight: 800;">PURE GROW FARM</h2>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color:#6b7280;">Makhiyala, Gujarat, 362011 | puregrowfarm001@gmail.com</p>
+          </div>
         </div>
+        <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
+        <div class="cert-title">${titleText}</div>
+        <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
+        <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
+        <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
+        <p class="cert-desc">
+          The program execution guidelines were conducted ${durationContent}. 
+          During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
+        </p>
       </div>
-      <hr style="border:0; border-top: 2px solid #2b8a3e; margin: 10px 0;">
-      <div class="cert-title">${titleText}</div>
-      <p style="font-style: italic; margin: 3px 0; color: #555; font-size: 13px;">This is to certify that</p>
-      <div class="cert-name">${targetBooking.name.toUpperCase()}</div>
-      <p style="font-style: italic; margin: 5px 0; color: #555; font-size: 13px;">${descText}</p>
-      <p class="cert-desc">
-        The program execution guidelines were conducted ${durationContent}. 
-        During this framework index period, the candidate gained foundational knowledge in mushroom biology, substrate preparation, spawn inoculation, and scientific crop management, demonstrating an exceptional work ethic.
-      </p>
       
       <div class="cert-footer-grid">
         <div style="text-align: center; width: 34%;">

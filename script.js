@@ -1840,18 +1840,38 @@ function selectErpMenuTab(tabId, buttonId, pageTitle) {
 }
 
 // Updated Tab Switcher
-function switchErpTab(tabId, buttonId) {
+async function switchErpTab(tabId, buttonId) {
   document.querySelectorAll('.erp-section').forEach(s => s.classList.remove('active'));
   const targetTab = document.getElementById(tabId);
   if (targetTab) targetTab.classList.add('active');
 
-  // Agar user Product Price & Delivery tab par click kare to cards re-render ho jayein
+  // Product Price & Delivery tab
   if (tabId === 'erpProductPricingTab') {
     if (typeof fetchProductPricingFromCloud === "function") {
-      fetchProductPricingFromCloud();
+      await fetchProductPricingFromCloud();
     }
     if (typeof renderAdminProductPricingCards === "function") {
       renderAdminProductPricingCards();
+    }
+  }
+
+  // Overview & Live Summary Ledger khulte hi fresh data fetch aur calculate karein
+  if (tabId === 'erpOverviewSummaryTab') {
+    if (typeof triggerAdminView === "function" && (!orderRegistry.length && !expensesRegistry.length && !salesRegistry.length)) {
+      await triggerAdminView();
+    }
+    if (typeof computeFinancialLedgerStatements === "function") {
+      computeFinancialLedgerStatements();
+    }
+    if (typeof renderAdminLiveStockSummary === "function") {
+      renderAdminLiveStockSummary();
+    }
+  }
+
+  // Financial & Stock tab khulte hi calculations refresh karein
+  if (tabId === 'erpAccountingTab') {
+    if (typeof computeFinancialLedgerStatements === "function") {
+      computeFinancialLedgerStatements();
     }
   }
 }

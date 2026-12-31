@@ -8284,3 +8284,111 @@ document.addEventListener("DOMContentLoaded", () => {
   updateAdminLiveClock();
   setInterval(updateAdminLiveClock, 1000);
 });
+
+// =========================================================
+// FORCE LIVE OVERVIEW & SUMMARY LEDGER SYNC (ALL 10 CARDS)
+// =========================================================
+async function forceRefreshOverviewLedger() {
+  if (!window._supabase || !currentUser || !currentUser.isAdmin) return;
+
+  try {
+    const [
+      { data: cOrders },
+      { data: cBookings },
+      { data: cExp },
+      { data: cSales },
+      { data: cPurchases },
+      { data: cDamages }
+    ] = await Promise.all([
+      _supabase.from('pgf_orders').select('*'),
+      _supabase.from('pgf_bookings').select('*'),
+      _supabase.from('pgf_expenses').select('*'),
+      _supabase.from('pgf_sales').select('*'),
+      _supabase.from('pgf_purchases').select('*'),
+      _supabase.from('pgf_damages').select('*')
+    ]);
+
+    if (Array.isArray(cOrders)) {
+      orderRegistry = cOrders.map(o => ({
+        orderId: o.order_id, name: o.name, phone: o.phone, email: o.email, address: o.address,
+        userUpiId: o.user_upi_id, products: o.products, subtotal: Number(o.subtotal || 0),
+        delivery: Number(o.delivery || 0), total: Number(o.total || 0),
+        paymentMode: o.payment_mode, txnId: o.txn_id, dateLogged: o.date_logged,
+        paymentDate: o.payment_date || o.date_logged, rawIsoDate: o.raw_iso_date,
+        deliveryDays: o.delivery_days, courierName: o.courier_name, trackingStage: o.tracking_stage,
+        currentLocation: o.current_location, deliveredDate: o.delivered_date,
+        cancelledDate: o.cancelled_date, refundStage: o.refund_stage,
+        refundCreditedDate: o.refund_credited_date, status: o.status
+      }));
+    }
+
+    if (Array.isArray(cBookings)) {
+      bookingsRegistry = cBookings.map(b => ({
+        bookingId: b.booking_id, type: b.type, name: b.name, phone: b.phone, email: b.email,
+        enrollment: b.enrollment, college: b.college, course: b.course,
+        start: b.start_date, end: b.end_date, date: b.session_date,
+        userUpiId: b.user_upi_id, fee: Number(b.fee || b.total_fee || 0),
+        baseFee: Number(b.base_fee || 0), taxLogistics: Number(b.tax_logistics || 0),
+        lateFee: Number(b.late_fee || 0), totalFee: Number(b.total_fee || b.fee || 0),
+        paidFee: Number(b.paid_fee || b.fee || 0), paymentMode: b.payment_mode,
+        txnId: b.txn_id, dateLogged: b.date_logged, status: b.status,
+        approvedDate: b.approved_date, certIssued: b.cert_issued, certIssueDate: b.cert_issue_date,
+        letterpadIssued: b.letterpad_issued || false, letterpadIssueDate: b.letterpad_issue_date || ""
+      }));
+    }
+
+    let combinedExpenses = [];
+    if (Array.isArray(cExp)) {
+      combinedExpenses = cExp.map(e => ({
+        expId: e.exp_id, date: e.date, category: e.category, payer: e.payer,
+        mode: e.mode, desc: e.desc, amount: Number(e.amount || 0), notes: e.notes
+      }));
+    }
+    if (Array.isArray(cDamages)) {
+      const mappedDmg = cDamages.map(d => ({
+        expId: d.exp_id, date: d.date, category: "Damage Received", payer: d.payer,
+        mode: "Internal Allocation", desc: d.desc, amount: Number(d.amount || 0), notes: d.notes
+      }));
+      combinedExpenses.push(...mappedDmg);
+    }
+    expensesRegistry = combinedExpenses;
+
+    if (Array.isArray(cSales)) {
+      salesRegistry = cSales.map(s => ({
+        saleId: s.sale_id, date: s.date, product: s.product, collector: s.collector,
+        buyer: s.buyer, phone: s.phone, address: s.address, qty: Number(s.qty || 0),
+        rate: Number(s.rate || 0), subtotal: Number(s.subtotal || 0),
+        delivery: Number(s.delivery || 0), total: Number(s.total || 0),
+        paidAmount: Number(s.paid_amount !== undefined ? s.paid_amount : (s.total || 0)),
+        notes: s.notes
+      }));
+    }
+
+    if (Array.isArray(cPurchases)) {
+      purchasesRegistry = cPurchases.map(p => ({
+        purId: p.pur_id, date: p.date, product: p.product, funder: p.funder,
+        vendor: p.vendor, vendorPhone: p.vendor_phone, qty: Number(p.qty || 0),
+        rate: Number(p.rate || 0), delivery: Number(p.delivery || 0),
+        total: Number(p.total || 0),
+        paidAmount: Number(p.paid_amount !== undefined ? p.paid_amount : (p.total || 0)),
+        notes: p.notes
+      }));
+    }
+
+    if (typeof populateAdminDashboardTables === "function") populateAdminDashboardTables();
+    if (typeof computeFinancialLedgerStatements === "function") computeFinancialLedgerStatements();
+    if (typeof renderAdminLiveStockSummary === "function") renderAdminLiveStockSummary();
+  } catch (err) {
+    console.error("Overview Sync Error:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(forceRefreshOverviewLedger, 800);
+  setInterval(() => {
+    const ovTab = document.getElementById("erpOverviewSummaryTab");
+    if (ovTab && ovTab.classList.contains("active")) {
+      forceRefreshOverviewLedger();
+    }
+  }, 5000);
+});

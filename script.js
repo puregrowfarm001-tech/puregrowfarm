@@ -1255,6 +1255,44 @@ function loadUserPanelData() {
   const historyCertContainer = document.getElementById("historyCertificatesContainer");
   
   const myOrders = orderRegistry.filter(o => o && o.email === currentUser.email);
+  const parseIndianDateTimeMs = (dateStr) => {
+    if (!dateStr) return 0;
+    try {
+      const str = String(dateStr).replace(/,/g, "").trim();
+      const parts = str.split(" ");
+      if (parts[0] && parts[0].includes("/")) {
+        const [d, m, y] = parts[0].split("/");
+        const fullYear = y.length === 2 ? "20" + y : y;
+        let timePart = "00:00:00";
+        if (parts[1]) {
+          let [hr, min, sec] = parts[1].split(":").map(Number);
+          if (parts[2]) {
+            const ampm = parts[2].toLowerCase();
+            if (ampm.includes("pm") && hr < 12) hr += 12;
+            if (ampm.includes("am") && hr === 12) hr = 0;
+          }
+          timePart = `${String(hr || 0).padStart(2, "0")}:${String(min || 0).padStart(2, "0")}:${String(sec || 0).padStart(2, "0")}`;
+        }
+        const parsed = new Date(`${fullYear}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T${timePart}`).getTime();
+        if (!isNaN(parsed)) return parsed;
+      }
+      const fallback = new Date(str).getTime();
+      return isNaN(fallback) ? 0 : fallback;
+    } catch (e) {
+      return 0;
+    }
+  };
+
+  myOrders.sort((a, b) => {
+    const timeA = parseIndianDateTimeMs(a.dateLogged || a.rawIsoDate || a.paymentDate);
+    const timeB = parseIndianDateTimeMs(b.dateLogged || b.rawIsoDate || b.paymentDate);
+    if (timeA === timeB) {
+      const idNumA = parseInt((a.orderId || "").replace(/[^0-9]/g, "")) || 0;
+      const idNumB = parseInt((b.orderId || "").replace(/[^0-9]/g, "")) || 0;
+      return idNumB - idNumA;
+    }
+    return timeB - timeA; // Last date & time 1st show thase
+  });
   const myBookings = bookingsRegistry.filter(b => b && b.email === currentUser.email);
 
   if (oList) {

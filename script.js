@@ -6798,7 +6798,6 @@ function renderBatchHistoryTables() {
 
   const nowTime = new Date().getTime();
 
-  // Helper date-time format
   const fmt = (dt) => {
     try { 
       return new Date(dt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }); 
@@ -6807,16 +6806,13 @@ function renderBatchHistoryTables() {
     }
   };
 
-  // 🛠️ Bulletproof Timestamp Parser (Handles DD/MM/YYYY, ISO, and AM/PM strings)
+  // Exact Date & Time Parser (DD/MM/YYYY hh:mm am/pm ane ISO format banne mate)
   const parseAnyDateToMs = (dateStr) => {
     if (!dateStr) return 0;
     try {
-      // 1. Direct standard date check
-      let parsed = new Date(dateStr).getTime();
-      if (!isNaN(parsed) && parsed > 0) return parsed;
-
-      // 2. Format: "DD/MM/YYYY, HH:MM:SS" or "DD/MM/YYYY HH:MM AM/PM"
       const str = String(dateStr).replace(/,/g, '').trim();
+
+      // 1. Format: "DD/MM/YYYY HH:MM AM/PM" (je dateLogged ma save thay che)
       const parts = str.split(' ');
       if (parts[0] && parts[0].includes('/')) {
         const dParts = parts[0].split('/');
@@ -6841,13 +6837,26 @@ function renderBatchHistoryTables() {
         }
 
         const isoStr = `${year}-${month}-${day}T${timePart}`;
-        parsed = new Date(isoStr).getTime();
+        const parsed = new Date(isoStr).getTime();
         if (!isNaN(parsed) && parsed > 0) return parsed;
       }
+
+      // 2. Standard ISO format (reg_open / reg_close mate)
+      const parsedIso = new Date(str).getTime();
+      if (!isNaN(parsedIso) && parsedIso > 0) return parsedIso;
     } catch (e) {
       console.warn("Date parse error for:", dateStr, e);
     }
     return 0;
+  };
+
+  // Fakt Form Active Window (reg_open thi reg_close) darmiyan j registration thayu hoy te check karva mate
+  const isRegisteredInWindow = (book, openMs, closeMs) => {
+    const bookTime = parseAnyDateToMs(book.dateLogged || book.rawIsoDate);
+    if (bookTime > 0 && openMs > 0 && closeMs > 0) {
+      return bookTime >= openMs && bookTime <= closeMs;
+    }
+    return false;
   };
 
   // 1. Student Batches History Table
@@ -6868,41 +6877,13 @@ function renderBatchHistoryTables() {
           statusBadge = `<span class="badge" style="background:#dcfce7; color:#15803d;">🟢 Active Live</span>`;
         }
 
-        // 🎯 Accurate Registrations Matcher
-        const matchedBookings = bookingsRegistry.filter(book => {
-          if (!book || book.type !== 'Student') return false;
-
-          // Check 1: Agar booking ka start aur end date batch se exact match ho raha ho
-          if (b.start_date && b.end_date && book.start === b.start_date && book.end === b.end_date) {
-            return true;
-          }
-
-          // Check 2: Registration window (Open se Close date-time ke beech me)
-          const bookTime = parseAnyDateToMs(book.rawIsoDate || book.dateLogged);
-          if (bookTime > 0 && openMs > 0 && closeMs > 0) {
-            // 5 minute grace margin taaki seconds ki vajah se miss na ho
-            if (bookTime >= (openMs - 300000) && bookTime <= (closeMs + 300000)) {
-              return true;
-            }
-          }
-
-          // Check 3: Agar sirf Date (YYYY-MM-DD) match ho rahi ho
-          const bookDateStr = String(book.dateLogged || book.rawIsoDate || "");
-          if (b.reg_open && b.reg_close) {
-            const bOpenDate = String(b.reg_open).split('T')[0];
-            const bCloseDate = String(b.reg_close).split('T')[0];
-            if (bookDateStr.includes(bOpenDate) || bookDateStr.includes(bCloseDate)) {
-              return true;
-            }
-          }
-
-          return false;
-        });
+        const matchedBookings = bookingsRegistry.filter(book =>
+          book && book.type === 'Student' && isRegisteredInWindow(book, openMs, closeMs)
+        );
 
         const filledCount = matchedBookings.length;
         const confirmedCount = matchedBookings.filter(book => book.status === 'Confirmed' || book.status === 'Approved').length;
 
-        // Fees Breakdown
         const baseFee = Number(b.base_fee !== undefined ? b.base_fee : b.fee || 0);
         const taxFee = Number(b.tax_logistics || 0);
         const lateFee = Number(b.late_fee || 0);
@@ -6960,40 +6941,13 @@ function renderBatchHistoryTables() {
           statusBadge = `<span class="badge" style="background:#dcfce7; color:#15803d;">🟢 Active Live</span>`;
         }
 
-        // 🎯 Accurate Farmer Registrations Matcher
-        const matchedBookings = bookingsRegistry.filter(book => {
-          if (!book || book.type !== 'Farmer') return false;
-
-          // Check 1: Session date match
-          if (b.session_date && book.date === b.session_date) {
-            return true;
-          }
-
-          // Check 2: Window time range match
-          const bookTime = parseAnyDateToMs(book.rawIsoDate || book.dateLogged);
-          if (bookTime > 0 && openMs > 0 && closeMs > 0) {
-            if (bookTime >= (openMs - 300000) && bookTime <= (closeMs + 300000)) {
-              return true;
-            }
-          }
-
-          // Check 3: Date string match
-          const bookDateStr = String(book.dateLogged || book.rawIsoDate || "");
-          if (b.reg_open && b.reg_close) {
-            const bOpenDate = String(b.reg_open).split('T')[0];
-            const bCloseDate = String(b.reg_close).split('T')[0];
-            if (bookDateStr.includes(bOpenDate) || bookDateStr.includes(bCloseDate)) {
-              return true;
-            }
-          }
-
-          return false;
-        });
+        const matchedBookings = bookingsRegistry.filter(book =>
+          book && book.type === 'Farmer' && isRegisteredInWindow(book, openMs, closeMs)
+        );
 
         const filledCount = matchedBookings.length;
         const confirmedCount = matchedBookings.filter(book => book.status === 'Confirmed' || book.status === 'Approved').length;
 
-        // Fees Breakdown
         const baseFee = Number(b.base_fee !== undefined ? b.base_fee : b.fee || 0);
         const taxFee = Number(b.tax_logistics || 0);
         const lateFee = Number(b.late_fee || 0);

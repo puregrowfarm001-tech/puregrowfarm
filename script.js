@@ -8165,22 +8165,28 @@ function syncPdfText() {
   }
 }
 
-function printDirectPdfLetter() {
+function printDirectPdfLetter(includeSign = true) {
   const basePath = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
   const pdfFrame = document.getElementById("printablePdfDocument");
   if (!pdfFrame) return;
 
   const clone = pdfFrame.cloneNode(true);
   
-  // Set absolute URLs for printing
+  // Background Letterpad image set karein
   const bgImg = clone.querySelector("#letterpadBgImg");
   if (bgImg) bgImg.src = basePath + "mushroom/PGF latter pad.jpg";
 
-  const sohamImg = clone.querySelector("#sohamSignImg");
-  if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign1.png";
+  // Agar Without Sign Download par click kiya ho to signatures remove kar dein
+  const signOverlay = clone.querySelector(".pdf-signatures-overlay");
+  if (!includeSign) {
+    if (signOverlay) signOverlay.remove();
+  } else {
+    const sohamImg = clone.querySelector("#sohamSignImg");
+    if (sohamImg) sohamImg.src = basePath + "mushroom/soham sign1.png";
 
-  const jeetImg = clone.querySelector("#jeetSignImg");
-  if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign1.png";
+    const jeetImg = clone.querySelector("#jeetSignImg");
+    if (jeetImg) jeetImg.src = basePath + "mushroom/jeet sign1.png";
+  }
 
   const printWindow = window.open('', '_blank');
   printWindow.document.write(`
@@ -8188,7 +8194,7 @@ function printDirectPdfLetter() {
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Pure Grow Farm - Official Letter</title>
+      <title>Pure Grow Farm - Official Letter${includeSign ? '' : ' (Without Sign)'}</title>
       <style>
         @page { 
           size: A4 portrait; 
@@ -8252,21 +8258,21 @@ function printDirectPdfLetter() {
           overflow: hidden !important;
         }
         .pdf-signatures-overlay {
-  position: absolute !important;
-  bottom: 40.8mm !important;
-  left: 0 !important;
-  width: 210mm !important;
-  display: flex !important;
-  justify-content: space-between !important;
-  padding: 0 13mm !important;
-  box-sizing: border-box !important;
-  z-index: 3 !important;
-}
+          position: absolute !important;
+          bottom: 40.8mm !important;
+          left: 0 !important;
+          width: 210mm !important;
+          display: flex !important;
+          justify-content: space-between !important;
+          padding: 0 13mm !important;
+          box-sizing: border-box !important;
+          z-index: 3 !important;
+        }
         .pdf-sign-box-left, .pdf-sign-box-right {
           width: 62mm !important;
           height: 20mm !important;
           display: flex !important;
-          align-items: flex-end !important; /* center ki jagah flex-end */
+          align-items: flex-end !important;
           justify-content: center !important;
         }
         .pdf-sign-box-left img, .pdf-sign-box-right img {

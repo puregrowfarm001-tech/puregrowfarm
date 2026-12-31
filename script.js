@@ -7102,13 +7102,34 @@ function applyCurrentBatchToForms() {
     if (actionCard) actionCard.style.display = "none";
     disableFormRegistration(currentForm, submitBtn, "Registration not started yet");
   } 
-  // Case B: Time out ho chuka hai (Close time nikal gaya)
+  // Case B: Time out ho chuka hai (Close time nikal gaya) -> Red banner hide aur form reset
   else if (now > closeTime) {
-    if (timerBanner) { timerBanner.style.background = "#fef2f2"; timerBanner.style.borderColor = "#fecaca"; }
-    if (labelEl) { labelEl.textContent = "❌ Registration Window Closed:"; labelEl.style.color = "#dc2626"; }
-    if (countEl) { countEl.textContent = "Time Out! Registration Closed"; countEl.style.color = "#dc2626"; }
-    if (actionCard) actionCard.style.display = "block";
-    disableFormRegistration(currentForm, submitBtn, "Registration Closed (Time Out)");
+    if (timerBanner) {
+      timerBanner.style.display = "none";
+    }
+    if (actionCard) {
+      actionCard.style.display = "block";
+    }
+
+    // Purane batch ki date aur fees reset karein
+    if (isStudent) {
+      if (document.getElementById("sstart")) document.getElementById("sstart").value = "";
+      if (document.getElementById("send")) document.getElementById("send").value = "";
+      if (document.getElementById("dispStudentFee")) document.getElementById("dispStudentFee").textContent = "Rs 0";
+      if (document.getElementById("dispStudentTax")) document.getElementById("dispStudentTax").textContent = "Rs 0";
+      if (document.getElementById("dispStudentTotalFee")) document.getElementById("dispStudentTotalFee").textContent = "Rs 0";
+      const lateRow = document.getElementById("rowStudentLateFee");
+      if (lateRow) lateRow.style.display = "none";
+    } else {
+      if (document.getElementById("fdate")) document.getElementById("fdate").value = "";
+      if (document.getElementById("dispFarmerFee")) document.getElementById("dispFarmerFee").textContent = "Rs 0";
+      if (document.getElementById("dispFarmerTax")) document.getElementById("dispFarmerTax").textContent = "Rs 0";
+      if (document.getElementById("dispFarmerTotalFee")) document.getElementById("dispFarmerTotalFee").textContent = "Rs 0";
+      const lateRow = document.getElementById("rowFarmerLateFee");
+      if (lateRow) lateRow.style.display = "none";
+    }
+
+    disableFormRegistration(currentForm, submitBtn, "Registration Closed");
   } 
   // Case C: Abhi valid open time chal raha hai
   else {

@@ -7423,23 +7423,37 @@ document.addEventListener("DOMContentLoaded", () => {
 function enableFormRegistration(formEl) {
   if (!formEl) return;
 
-  // Sare input fields unlock karein (locked date aur payment UTR ko chhodkar)
-  const inputs = formEl.querySelectorAll("input, select");
-  inputs.forEach(el => {
-    // Readonly fields ko readonly hi rehne dein, baaki unlock karein
-    if (el.id !== "sstart" && el.id !== "send" && el.id !== "fdate" && el.id !== "sname" && el.id !== "fname" && el.id !== "semail" && el.id !== "femail" && el.id !== "sphone" && el.id !== "fphone") {
+  const isStudent = formEl.id === "studentForm";
+  const readonlyIds = ["sstart", "send", "fdate", "sname", "fname", "semail", "femail", "sphone", "fphone"];
+
+  // 1. Pehla step-locked class ane disabled state clean karo
+  formEl.querySelectorAll("input, select").forEach(el => {
+    if (!readonlyIds.includes(el.id)) {
+      el.classList.remove("step-locked");
       if (el.id !== "spayment" && el.id !== "fpayment") {
         el.disabled = false;
       }
     }
   });
 
-  // Submit button ka text wapas original karein
-  const isStudent = formEl.id === "studentForm";
-  const submitBtn = isStudent ? document.getElementById("studentSubmitBtn") : document.getElementById("farmerSubmitBtn");
-  
+  // 2. Step progression mujab proper fields unlock rakho
+  if (isStudent) {
+    if (typeof handleStudentStepProgress === "function") handleStudentStepProgress();
+  } else {
+    if (typeof handleFarmerStepProgress === "function") handleFarmerStepProgress();
+  }
+
+  // 3. Submit button nu text ane color normal karo
+  const submitBtn = isStudent
+    ? document.getElementById("studentSubmitBtn")
+    : document.getElementById("farmerSubmitBtn");
+
   if (submitBtn) {
-    submitBtn.textContent = isStudent ? "Confirm Student Registration" : "Confirm Farmer Training Seat";
+    submitBtn.style.background = "";
+    submitBtn.textContent = isStudent
+      ? "Confirm Student Registration"
+      : "Confirm Farmer Training Seat";
+
     if (isStudent) {
       if (typeof validateStudentForm === "function") validateStudentForm();
     } else {
@@ -7567,6 +7581,7 @@ function handleStudentStepProgress() {
   const modeEl = document.getElementById("spaymentMode");
   const txnEl = document.getElementById("spayment");
   const btn = document.getElementById("studentSubmitBtn");
+  const feedbackEl = document.getElementById("studentUpiFeedback");
 
   const enrollVal = enrollEl ? enrollEl.value.trim() : "";
   const collegeVal = collegeEl ? collegeEl.value.trim() : "";
@@ -7575,7 +7590,8 @@ function handleStudentStepProgress() {
   const modeVal = modeEl ? modeEl.value : "";
   const txnVal = txnEl ? txnEl.value.trim() : "";
 
-  // Step 1 -> Step 2
+  if (enrollEl) { enrollEl.disabled = false; enrollEl.classList.remove("step-locked"); }
+
   if (enrollVal.length >= 2) {
     collegeEl.disabled = false;
     collegeEl.classList.remove("step-locked");
@@ -7587,7 +7603,6 @@ function handleStudentStepProgress() {
     return;
   }
 
-  // Step 2 -> Step 3
   if (collegeVal.length >= 3) {
     courseEl.disabled = false;
     courseEl.classList.remove("step-locked");
@@ -7599,7 +7614,6 @@ function handleStudentStepProgress() {
     return;
   }
 
-  // Step 3 -> Step 4
   if (courseVal.length >= 2) {
     upiEl.disabled = false;
     upiEl.classList.remove("step-locked");
@@ -7611,11 +7625,22 @@ function handleStudentStepProgress() {
     return;
   }
 
-  // Step 4 -> Step 5
-  if (upiVal.length >= 5 && upiVal.includes("@")) {
+  if (isValidUpiFormat(upiVal)) {
+    if (feedbackEl) {
+      feedbackEl.style.color = "#16a34a";
+      feedbackEl.textContent = "✅ Valid UPI ID";
+    }
     modeEl.disabled = false;
     modeEl.classList.remove("step-locked");
   } else {
+    if (feedbackEl) {
+      if (upiVal.length > 0) {
+        feedbackEl.style.color = "#dc2626";
+        feedbackEl.textContent = "❌ Sahi UPI ID dalein (e.g. student@okaxis)";
+      } else {
+        feedbackEl.textContent = "";
+      }
+    }
     [modeEl, txnEl].forEach(el => {
       if (el) { el.disabled = true; el.classList.add("step-locked"); }
     });
@@ -7623,11 +7648,16 @@ function handleStudentStepProgress() {
     return;
   }
 
-  // Step 6 & Confirm Button
-  if (modeVal && txnVal.length >= 6) {
-    if (btn) btn.disabled = false;
+  if (modeVal) {
+    txnEl.disabled = false;
+    txnEl.classList.remove("step-locked");
   } else {
-    if (btn) btn.disabled = true;
+    txnEl.disabled = true;
+    txnEl.classList.add("step-locked");
+  }
+
+  if (btn) {
+    btn.disabled = !(modeVal && txnVal.length >= 6);
   }
 }
 
@@ -7654,38 +7684,63 @@ function getStudentMissingFieldMessage() {
 }
 
 
-// =========================================================
-// 3. FARMER TRAINING: STEP PROGRESSION & MISSING FIELD CHECK
-// =========================================================
-
 function handleFarmerStepProgress() {
   const upiEl = document.getElementById("fuserUpi");
   const modeEl = document.getElementById("fpaymentMode");
   const txnEl = document.getElementById("fpayment");
   const btn = document.getElementById("farmerSubmitBtn");
+  const feedbackEl = document.getElementById("farmerUpiFeedback");
 
   const upiVal = upiEl ? upiEl.value.trim() : "";
   const modeVal = modeEl ? modeEl.value : "";
   const txnVal = txnEl ? txnEl.value.trim() : "";
 
-  // Step 1 -> Step 2
-  if (upiVal.length >= 5 && upiVal.includes("@")) {
-    modeEl.disabled = false;
-    modeEl.classList.remove("step-locked");
+  if (upiEl) {
+    upiEl.disabled = false;
+    upiEl.classList.remove("step-locked");
+  }
+
+  // Step 1 -> Step 2 (UPI sacho hoy to Payment Mode unlock)
+  if (isValidUpiFormat(upiVal)) {
+    if (feedbackEl) {
+      feedbackEl.style.color = "#16a34a";
+      feedbackEl.textContent = "✅ Valid UPI ID";
+    }
+    if (modeEl) {
+      modeEl.disabled = false;
+      modeEl.classList.remove("step-locked");
+    }
   } else {
-    modeEl.disabled = true;
-    modeEl.classList.add("step-locked");
-    txnEl.disabled = true;
-    txnEl.classList.add("step-locked");
+    if (feedbackEl) {
+      if (upiVal.length > 0) {
+        feedbackEl.style.color = "#dc2626";
+        feedbackEl.textContent = "❌ Sahi UPI ID dalein (e.g. farmer@ybl)";
+      } else {
+        feedbackEl.textContent = "";
+      }
+    }
+    if (modeEl) { modeEl.disabled = true; modeEl.classList.add("step-locked"); }
+    if (txnEl) { txnEl.disabled = true; txnEl.classList.add("step-locked"); }
     if (btn) btn.disabled = true;
     return;
   }
 
-  // Step 3 & Confirm Button
-  if (modeVal && txnVal.length >= 6) {
-    if (btn) btn.disabled = false;
+  // Step 2 -> Step 3 (Payment App select hoy to UTR box unlock)
+  if (modeVal) {
+    if (txnEl) {
+      txnEl.disabled = false;
+      txnEl.classList.remove("step-locked");
+    }
   } else {
-    if (btn) btn.disabled = true;
+    if (txnEl) {
+      txnEl.disabled = true;
+      txnEl.classList.add("step-locked");
+    }
+  }
+
+  // Step 3 -> Submit Button
+  if (btn) {
+    btn.disabled = !(modeVal && txnVal.length >= 6);
   }
 }
 

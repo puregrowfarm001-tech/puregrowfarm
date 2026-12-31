@@ -2697,6 +2697,39 @@ function populateAdminDashboardTables() {
   renderAdminLiveStockSummary();
   renderDailyDryStockTable();
 
+  // Helper: Indian Date & Time ("DD/MM/YYYY HH:MM AM/PM") ane ISO date ne exact milliseconds ma parse karva mate
+  const parseIndianDateTimeMs = (dateStr) => {
+    if (!dateStr) return 0;
+    try {
+      const str = String(dateStr).replace(/,/g, "").trim();
+      const parts = str.split(" ");
+
+      if (parts[0] && parts[0].includes("/")) {
+        const [d, m, y] = parts[0].split("/");
+        const fullYear = y.length === 2 ? "20" + y : y;
+        let timePart = "00:00:00";
+
+        if (parts[1]) {
+          let [hr, min, sec] = parts[1].split(":").map(Number);
+          if (parts[2]) {
+            const ampm = parts[2].toLowerCase();
+            if (ampm.includes("pm") && hr < 12) hr += 12;
+            if (ampm.includes("am") && hr === 12) hr = 0;
+          }
+          timePart = `${String(hr || 0).padStart(2, "0")}:${String(min || 0).padStart(2, "0")}:${String(sec || 0).padStart(2, "0")}`;
+        }
+
+        const parsed = new Date(`${fullYear}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T${timePart}`).getTime();
+        if (!isNaN(parsed)) return parsed;
+      }
+
+      const fallback = new Date(str).getTime();
+      return isNaN(fallback) ? 0 : fallback;
+    } catch (e) {
+      return 0;
+    }
+  };
+
   const selectedYear = document.getElementById("adminYearFilterSelect")?.value || "ALL";
 
   const validOrders = orderRegistry.filter(o => {
@@ -2708,21 +2741,12 @@ function populateAdminDashboardTables() {
   
   // 🔄 FIX: Secure Sorting for Orders (Newest / Latest Order First)
   validOrders.sort((a, b) => {
-    let timeA = 0, timeB = 0;
-    try {
-      timeA = new Date(a.rawIsoDate || a.dateLogged || a.paymentDate || 0).getTime();
-      if (isNaN(timeA)) timeA = 0;
-    } catch(e) { timeA = 0; }
+    const timeA = parseIndianDateTimeMs(a.dateLogged || a.rawIsoDate || a.paymentDate);
+    const timeB = parseIndianDateTimeMs(b.dateLogged || b.rawIsoDate || b.paymentDate);
 
-    try {
-      timeB = new Date(b.rawIsoDate || b.dateLogged || b.paymentDate || 0).getTime();
-      if (isNaN(timeB)) timeB = 0;
-    } catch(e) { timeB = 0; }
-
-    // Agar timestamps barabar ho ya na ho, Order ID ke numbers se bhi check karenge
     if (timeA === timeB) {
-      let idNumA = parseInt((a.orderId || "").replace(/[^0-9]/g, "")) || 0;
-      let idNumB = parseInt((b.orderId || "").replace(/[^0-9]/g, "")) || 0;
+      const idNumA = parseInt((a.orderId || "").replace(/[^0-9]/g, "")) || 0;
+      const idNumB = parseInt((b.orderId || "").replace(/[^0-9]/g, "")) || 0;
       return idNumB - idNumA;
     }
 
@@ -2909,20 +2933,18 @@ function populateAdminDashboardTables() {
     return bookingDateStr.includes(selectedYear);
   });
 
-  // 🔄 FIX: Secure Sorting for Bookings (New Data First / Descending Order)
+  // 🔄 FIX: Exact Indian Date & Time Sorting for Bookings (Last Date & Time 1st Show)
   validBookings.sort((a, b) => {
-    let timeA = 0, timeB = 0;
-    try {
-      timeA = new Date(a.dateLogged || a.date || 0).getTime();
-      if (isNaN(timeA)) timeA = 0;
-    } catch(e) { timeA = 0; }
+    const timeA = parseIndianDateTimeMs(a.dateLogged || a.rawIsoDate || a.date);
+    const timeB = parseIndianDateTimeMs(b.dateLogged || b.rawIsoDate || b.date);
 
-    try {
-      timeB = new Date(b.dateLogged || b.date || 0).getTime();
-      if (isNaN(timeB)) timeB = 0;
-    } catch(e) { timeB = 0; }
+    if (timeA === timeB) {
+      const idNumA = parseInt((a.bookingId || "").replace(/[^0-9]/g, "")) || 0;
+      const idNumB = parseInt((b.bookingId || "").replace(/[^0-9]/g, "")) || 0;
+      return idNumB - idNumA;
+    }
 
-    return timeB - timeA; // Newest first
+    return timeB - timeA; // Latest (last date & time) 1st aavse
   });
 
   const totalStudents = validBookings.filter(b => b.type === "Student").length;
